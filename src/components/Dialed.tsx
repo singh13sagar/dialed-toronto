@@ -93,6 +93,7 @@ export default function Dialed() {
   const userId = useRef<string | null>(null);
   const handle = useRef<string>("");
   const gridRef = useRef<HTMLDivElement>(null);
+  const liveRef = useRef<ReturnType<NonNullable<typeof supabase>["channel"]> | null>(null);
 
   // boot: anon auth + data + realtime
   useEffect(() => {
@@ -137,7 +138,14 @@ export default function Dialed() {
         setTotalCups((n) => n + 1);
         setNotes((prev) => (prev.length && prev[0]?.cafe_id === row.cafe_id && !prev.some((x) => x.id === row.id) ? [row, ...prev] : prev));
       })
+      // Realtime Broadcast: every other open screen sees battles as they happen
+      .on("broadcast", { event: "battle" }, ({ payload }) => {
+        const p = payload as { w?: string; l?: string; dim?: string };
+        if (!p?.w || !p?.l) return;
+        toast(`⚡ Someone just picked ${p.w}`, { description: `over ${p.l} on ${p.dim ?? "cup"} · live`, duration: 2600 });
+      })
       .subscribe();
+    liveRef.current = ch;
     const key = Math.random().toString(36).slice(2);
     const presence = sb.channel("dialed-presence", { config: { presence: { key } } });
     presence
@@ -146,6 +154,7 @@ export default function Dialed() {
         if (status === "SUBSCRIBED") await presence.track({ at: Date.now() });
       });
     return () => {
+      liveRef.current = null;
       sb.removeChannel(ch);
       sb.removeChannel(presence);
     };
@@ -240,6 +249,7 @@ export default function Dialed() {
     toast(`+16 Elo · ${w.name}`, { description: `beat ${l.name} on ${dim}`, duration: 1800 });
     confetti({ particleCount: 40, spread: 55, startVelocity: 28, origin: { y: 0.45, x: 0.75 }, colors: ["#FF48B0", "#0078BF", "#FFE800", "#111111"], scalar: 0.8 });
     setTimeout(nextPair, 600);
+    liveRef.current?.send({ type: "broadcast", event: "battle", payload: { w: w.name, l: l.name, dim } });
     if (!supabase) return;
     const { error } = await supabase.rpc("record_battle", { p_winner_id: w.id, p_loser_id: l.id, p_dimension: dim });
     if (error) toast.error("Vote didn't land — try again");
@@ -529,7 +539,23 @@ export default function Dialed() {
       </main>
 
       <footer className="border-t border-hair py-8 text-center text-xs text-muted">
-        <span className="font-display italic">DIALED</span> · built live at Supabase Builder Day Toronto · Realtime on Postgres
+        <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.18em] text-ink">Powered by Supabase</p>
+        <ul className="mx-auto mb-4 flex max-w-3xl flex-wrap justify-center gap-1.5 px-4">
+          {[
+            ["Realtime", "live scores + ticker"],
+            ["Broadcast", "battles on every screen"],
+            ["Presence", "who's here now"],
+            ["PostGIS", "cafes_near()"],
+            ["Postgres RPC", "Elo record_battle()"],
+            ["Triggers", "score recompute"],
+            ["RLS + Anon Auth", "zero sign-up"],
+          ].map(([k, v]) => (
+            <li key={k} className="rounded-full border border-ink bg-paper px-2.5 py-1 text-ink">
+              <span className="font-semibold">{k}</span> <span className="text-muted">· {v}</span>
+            </li>
+          ))}
+        </ul>
+        <span className="font-display italic">DIALED</span> · built live at Supabase Builder Day Toronto
       </footer>
 
       <Drawer open={logOpen} onClose={() => setLogOpen(false)} title="Log a Cup" kicker="15-second tasting note">
