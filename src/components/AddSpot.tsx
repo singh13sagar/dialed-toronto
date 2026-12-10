@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 
 export const HOODS: Record<string, [number, number]> = {
@@ -45,10 +45,16 @@ export function AddSpot({ onSubmit }: { onSubmit: (s: NewSpot) => Promise<boolea
   const [brews, setBrews] = useState<string[]>(["Espresso"]);
   const [order, setOrder] = useState("");
   const [busy, setBusy] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+  // focus the name field on desktop only, so phones don't pop the keyboard over the drawer animation
+  useEffect(() => {
+    if (window.matchMedia("(pointer: fine)").matches) setTimeout(() => nameRef.current?.focus(), 250);
+  }, []);
 
   const label = "font-mono text-[11px] font-semibold uppercase tracking-widest text-muted";
+  const field = "rounded-xl border-2 border-ink bg-paper text-ink outline-none placeholder:text-muted/60 focus:shadow-[3px_3px_0_var(--c-terra)]";
   const chip = (on: boolean) =>
-    `rounded-full border px-3 py-1.5 text-sm font-medium transition active:scale-95 ${on ? "border-ink bg-ink text-cream" : "border-hair bg-cream text-ink hover:border-ink/40"}`;
+    `min-h-10 shrink-0 rounded-full border-2 px-3.5 py-1.5 text-sm font-semibold transition active:scale-95 ${on ? "border-ink bg-ink text-paper" : "border-ink/20 bg-paper text-ink hover:border-ink"}`;
   const tog = (arr: string[], set: (v: string[]) => void, v: string) => set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
   return (
@@ -60,26 +66,28 @@ export function AddSpot({ onSubmit }: { onSubmit: (s: NewSpot) => Promise<boolea
         await onSubmit({ name: name.trim().slice(0, 60), neighborhood: hood, roast_profile: roast, food_tier: food, vibe_tags: vibes, brew_methods: brews, signature_order: order.trim().slice(0, 80) });
         setBusy(false);
       }}
-      className="space-y-6 pb-4"
+      className="space-y-6"
     >
       <label className="block">
         <span className={label}>Café name</span>
         <input
-          autoFocus
+          ref={nameRef}
           value={name}
+          maxLength={60}
+          enterKeyHint="next"
           onChange={(e) => setName(e.target.value)}
           placeholder="e.g. Hidden gem on Dundas"
-          className="mt-1.5 w-full rounded-xl border border-hair bg-cream px-3 py-3 font-display text-lg text-ink outline-none placeholder:text-muted/50 focus:border-terra"
+          className={`${field} mt-2 w-full px-3 py-3 font-display text-lg`}
         />
       </label>
-      <label className="block">
+      <div>
         <span className={label}>Neighbourhood</span>
-        <select value={hood} onChange={(e) => setHood(e.target.value)} className="mt-1.5 w-full rounded-xl border border-hair bg-cream px-3 py-2.5 text-ink outline-none focus:border-terra">
+        <div className="-mx-5 mt-2 flex gap-2 overflow-x-auto px-5 pb-1 no-scrollbar sm:-mx-6 sm:flex-wrap sm:overflow-visible sm:px-6" role="radiogroup" aria-label="Neighbourhood">
           {Object.keys(HOODS).map((h) => (
-            <option key={h}>{h}</option>
+            <button type="button" role="radio" aria-checked={hood === h} key={h} onClick={() => setHood(h)} className={chip(hood === h)}>{h}</button>
           ))}
-        </select>
-      </label>
+        </div>
+      </div>
       <div>
         <span className={label}>Roast</span>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -114,15 +122,17 @@ export function AddSpot({ onSubmit }: { onSubmit: (s: NewSpot) => Promise<boolea
       </div>
       <label className="block">
         <span className={label}>Order this (optional)</span>
-        <input value={order} onChange={(e) => setOrder(e.target.value)} placeholder="Cardamom cortado" className="mt-1.5 w-full rounded-xl border border-hair bg-cream px-3 py-3 text-sm text-ink outline-none placeholder:text-muted/50 focus:border-terra" />
+        <input value={order} onChange={(e) => setOrder(e.target.value)} placeholder="Cardamom cortado" maxLength={80} className={`${field} mt-2 w-full px-3 py-3 text-[15px]`} />
       </label>
-      <button
-        type="submit"
-        disabled={busy || !name.trim()}
-        className="flex w-full items-center justify-center gap-2 rounded-full riso-btn bg-terra py-3.5 text-base font-semibold text-ink transition hover:bg-terra-dark disabled:opacity-50"
-      >
-        {busy && <Loader2 size={18} className="animate-spin" />} Add to the Index
-      </button>
+      <div className="sticky bottom-0 -mx-5 -mb-4 border-t-2 border-ink bg-paper px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:-mx-6 sm:px-6">
+        <button
+          type="submit"
+          disabled={busy || !name.trim()}
+          className="flex w-full items-center justify-center gap-2 rounded-full riso-btn bg-terra py-3.5 text-base font-bold text-ink transition hover:bg-terra-dark disabled:opacity-50"
+        >
+          {busy && <Loader2 size={18} className="animate-spin" />} {name.trim() ? `Add ${name.trim().slice(0, 24)} to the map` : "Name the café first"}
+        </button>
+      </div>
     </form>
   );
 }

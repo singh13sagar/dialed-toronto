@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Dices, Loader2 } from "lucide-react";
 import type { Cafe } from "@/lib/types";
 import { scoreColor } from "./ui";
+import { CafePicker } from "./CafePicker";
 
 const DRINKS = ["Espresso", "Cortado", "Flat White", "Pour-Over (V60)", "Matcha", "Batch"];
 const CHIPS = ["Dialed-In", "Bright/Floral", "Silky Milk", "Laptop Friendly", "Outlets", "Scratch Bakery", "Savory Food", "Standing Bar"];
@@ -38,7 +39,7 @@ function Dial({ label, value, onChange }: { label: string; value: number; onChan
         step={0.1}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="dial mt-2.5 w-full"
+        className="dial mt-3 w-full"
         style={{ ["--fill" as string]: `${fill}%` }}
         aria-label={`${label} score`}
       />
@@ -57,7 +58,7 @@ export function LogForm({
   initialHandle: string;
   onSubmit: (p: LogPayload) => Promise<boolean>;
 }) {
-  const [cafeId, setCafeId] = useState(initialCafeId ?? cafes[0]?.id ?? "");
+  const [cafeId, setCafeId] = useState(initialCafeId ?? "");
   const [handle, setHandle] = useState(initialHandle);
   const [drink, setDrink] = useState("Cortado");
   const [cup, setCup] = useState(8.6);
@@ -88,38 +89,19 @@ export function LogForm({
   };
 
   const label = "font-mono text-[11px] font-semibold uppercase tracking-widest text-muted";
+  const field = "rounded-xl border-2 border-ink bg-paper text-ink outline-none placeholder:text-muted/60 focus-within:shadow-[3px_3px_0_var(--c-terra)] focus:shadow-[3px_3px_0_var(--c-terra)]";
   const chip = (on: boolean) =>
-    `rounded-full border px-3 py-1.5 text-sm font-medium transition active:scale-95 ${
-      on ? "border-ink bg-ink text-cream" : "border-hair bg-cream text-ink hover:border-ink/40"
+    `min-h-10 rounded-full border-2 px-3.5 py-1.5 text-sm font-semibold transition active:scale-95 ${
+      on ? "border-ink bg-ink text-paper" : "border-ink/20 bg-paper text-ink hover:border-ink"
     }`;
 
   return (
-    <form onSubmit={submit} className="space-y-6 pb-4">
-      <div className="grid grid-cols-[1fr_auto] gap-3">
-        <label className="block">
-          <span className={label}>Café</span>
-          <select
-            value={cafeId}
-            onChange={(e) => setCafeId(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-hair bg-cream px-3 py-2.5 font-display text-lg text-ink outline-none focus:border-terra"
-          >
-            {cafes.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name} — {c.neighborhood}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block w-40">
-          <span className={label}>Handle</span>
-          <div className="mt-1.5 flex items-center rounded-xl border border-hair bg-cream pl-3 focus-within:border-terra">
-            <span className="text-muted">@</span>
-            <input value={handle} onChange={(e) => setHandle(e.target.value)} className="w-full bg-transparent px-1 py-2.5 text-sm text-ink outline-none" />
-            <button type="button" onClick={() => setHandle(randomHandle())} className="px-2 text-muted hover:text-terra" aria-label="Random handle">
-              <Dices size={15} />
-            </button>
-          </div>
-        </label>
+    <form onSubmit={submit} className="space-y-6">
+      <div>
+        <span className={label}>Café</span>
+        <div className="mt-2">
+          <CafePicker cafes={cafes} value={cafeId} onChange={setCafeId} />
+        </div>
       </div>
 
       <div>
@@ -133,7 +115,7 @@ export function LogForm({
         </div>
       </div>
 
-      <div className="space-y-5 rounded-2xl border border-hair bg-cream/60 p-4">
+      <div className="space-y-5 rounded-2xl border-2 border-ink bg-cream p-4">
         <Dial label="Cup" value={cup} onChange={setCup} />
         <Dial label="Vibe" value={vibe} onChange={setVibe} />
         <Dial label="Food" value={food} onChange={setFood} />
@@ -151,24 +133,46 @@ export function LogForm({
       </div>
 
       <label className="block">
-        <span className={label}>Your one-line take</span>
-        <input
+        <span className={label}>Your one-line take <span className="normal-case tracking-normal text-muted/70">(optional)</span></span>
+        <textarea
           value={take}
           onChange={(e) => setTake(e.target.value)}
           maxLength={180}
+          rows={2}
           placeholder="Dialed-in Colombian espresso, zero seating, killer cardamom bun..."
-          className="mt-1.5 w-full rounded-xl border border-hair bg-cream px-3 py-3 text-sm text-ink outline-none placeholder:text-muted/60 focus:border-terra"
+          className={`${field} mt-2 w-full resize-none px-3 py-2.5 text-[15px] leading-snug`}
         />
+        <span className="mt-1 block text-right font-mono text-[10px] text-muted">{take.length}/180</span>
       </label>
 
-      <button
-        type="submit"
-        disabled={busy || !cafeId}
-        className="flex w-full items-center justify-center gap-2 rounded-full riso-btn bg-terra py-3.5 text-base font-semibold text-ink transition hover:bg-terra-dark disabled:opacity-60"
-      >
-        {busy ? <Loader2 size={18} className="animate-spin" /> : null}
-        Post to the Index
-      </button>
+      <label className="block">
+        <span className={label}>Posting as</span>
+        <div className={`${field} mt-2 flex items-center pl-3`}>
+          <span className="font-semibold text-muted">@</span>
+          <input
+            value={handle}
+            onChange={(e) => setHandle(e.target.value)}
+            maxLength={32}
+            autoCapitalize="none"
+            autoCorrect="off"
+            className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-[15px] text-ink outline-none"
+          />
+          <button type="button" onClick={() => setHandle(randomHandle())} className="grid h-11 w-11 place-items-center text-muted hover:text-terra-dark" aria-label="Random handle">
+            <Dices size={17} />
+          </button>
+        </div>
+      </label>
+
+      <div className="sticky bottom-0 -mx-5 -mb-4 border-t-2 border-ink bg-paper px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:-mx-6 sm:px-6">
+        <button
+          type="submit"
+          disabled={busy || !cafeId}
+          className="flex w-full items-center justify-center gap-2 rounded-full riso-btn bg-terra py-3.5 text-base font-bold text-ink transition hover:bg-terra-dark disabled:opacity-50"
+        >
+          {busy ? <Loader2 size={18} className="animate-spin" /> : null}
+          {cafeId ? `Post · ${cup.toFixed(1)} cup` : "Pick a café first"}
+        </button>
+      </div>
     </form>
   );
 }
