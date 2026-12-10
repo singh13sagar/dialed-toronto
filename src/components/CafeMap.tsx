@@ -32,15 +32,19 @@ export default function CafeMap({
       const Lf = mod.default ?? mod;
       L.current = Lf;
       const m = Lf.map(el.current, { zoomControl: false, attributionControl: true, scrollWheelZoom: false }).setView([43.6532, -79.3832], 13);
-      Lf.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: "abcd",
-        maxZoom: 19,
+      Lf.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "Tiles &copy; Esri",
+        maxZoom: 16,
+        className: "warm-tiles",
       }).addTo(m);
       Lf.control.zoom({ position: "bottomright" }).addTo(m);
       map.current = m;
       layer.current = Lf.layerGroup().addTo(m);
-      setTimeout(() => m.invalidateSize(), 50);
+      setTimeout(() => {
+        m.invalidateSize();
+        fitted.current = false;
+        draw();
+      }, 120);
       draw();
     });
     return () => {
