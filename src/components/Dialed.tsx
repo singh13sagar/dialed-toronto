@@ -303,18 +303,46 @@ export default function Dialed() {
     const lng = ln + (Math.random() - 0.5) * 0.008;
     const row: Record<string, unknown> = {
       ...n,
-      signature_order: n.signature_order || null,
+      address: n.address?.trim() || `${n.neighborhood}, Toronto`,
+      signature_order: n.signature_order || "",
+      gear_notes: "",
       lat,
       lng,
-      location: `SRID=4326;POINT(${lng} ${lat})`,
+      vibe_tags: n.vibe_tags ?? [],
+      brew_methods: n.brew_methods ?? [],
       food_tags: [],
       blurb: "Freshly added by the community — log the first cup.",
       elo_rating: 1500,
       log_count: 0,
     };
+    // location is a generated column (from lat/lng), so never send it.
+    // fallbacks for any NOT NULL column the live schema enforces that we didn't send
+    const FALLBACK: Record<string, unknown> = {
+      address: `${n.neighborhood}, Toronto`,
+      neighborhood: n.neighborhood,
+      roast_profile: "Medium / Balanced",
+      food_tier: "Coffee First",
+      gear_notes: "",
+      signature_order: "",
+      blurb: "",
+      vibe_tags: [],
+      brew_methods: [],
+      food_tags: [],
+      cup_score: 0,
+      vibe_score: 0,
+      food_score: 0,
+      elo_rating: 1500,
+      log_count: 0,
+    };
     let res = await supabase.from("cafes").insert(row).select().single();
-    if (res.error) {
-      delete row.location;
+    for (let i = 0; res.error && i < 6; i++) {
+      const msg = res.error.message;
+      const notNull = msg.match(/null value in column "([^"]+)"/);
+      if (notNull) {
+        const col = notNull[1];
+        if (row[col] != null && row[col] !== "") break;
+        row[col] = col in FALLBACK ? FALLBACK[col] : "";
+      } else break;
       res = await supabase.from("cafes").insert(row).select().single();
     }
     if (res.error) {

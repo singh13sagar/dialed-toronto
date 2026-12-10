@@ -34,6 +34,7 @@ export type NewSpot = {
   vibe_tags: string[];
   brew_methods: string[];
   signature_order: string;
+  address?: string;
 };
 
 export function AddSpot({ onSubmit }: { onSubmit: (s: NewSpot) => Promise<boolean> }) {
@@ -44,6 +45,7 @@ export function AddSpot({ onSubmit }: { onSubmit: (s: NewSpot) => Promise<boolea
   const [vibes, setVibes] = useState<string[]>([]);
   const [brews, setBrews] = useState<string[]>(["Espresso"]);
   const [order, setOrder] = useState("");
+  const [address, setAddress] = useState("");
   const [busy, setBusy] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
   // focus the name field on desktop only, so phones don't pop the keyboard over the drawer animation
@@ -63,7 +65,7 @@ export function AddSpot({ onSubmit }: { onSubmit: (s: NewSpot) => Promise<boolea
         e.preventDefault();
         if (!name.trim() || busy) return;
         setBusy(true);
-        await onSubmit({ name: name.trim().slice(0, 60), neighborhood: hood, roast_profile: roast, food_tier: food, vibe_tags: vibes, brew_methods: brews, signature_order: order.trim().slice(0, 80) });
+        await onSubmit({ name: name.trim().slice(0, 60), neighborhood: hood, roast_profile: roast, food_tier: food, vibe_tags: vibes, brew_methods: brews, signature_order: order.trim().slice(0, 80), address: address.trim().slice(0, 120) });
         setBusy(false);
       }}
       className="space-y-6"
@@ -88,6 +90,10 @@ export function AddSpot({ onSubmit }: { onSubmit: (s: NewSpot) => Promise<boolea
           ))}
         </div>
       </div>
+      <label className="block">
+        <span className={label}>Street address <span className="normal-case tracking-normal text-muted/70">(optional)</span></span>
+        <input value={address} onChange={(e) => setAddress(e.target.value)} maxLength={120} placeholder="e.g. 1080 Queen St W" className={`${field} mt-2 w-full px-3 py-3 text-[15px]`} />
+      </label>
       <div>
         <span className={label}>Roast</span>
         <div className="mt-2 flex flex-wrap gap-2">
