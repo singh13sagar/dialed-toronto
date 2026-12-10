@@ -15,6 +15,7 @@ import { Drawer } from "./Drawer";
 import { LogForm, randomHandle, type LogPayload } from "./LogForm";
 import { Notes } from "./Notes";
 import { WarmAurora, Shiny } from "./fx";
+import { AddSpot, HOODS, type NewSpot } from "./AddSpot";
 import { MyList, loadMine, saveMine, rankMine, EMPTY_MINE, type Mine } from "./MyList";
 
 const CafeMap = dynamic(() => import("./CafeMap"), {
@@ -83,6 +84,7 @@ export default function Dialed() {
   const [notesLoading, setNotesLoading] = useState(false);
   const [mine, setMine] = useState<Mine>(EMPTY_MINE);
   const [mineOpen, setMineOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
   const [view, setView] = useState<"list" | "map">("list");
   const [mapSel, setMapSel] = useState<string | null>(null);
   const [userLoc, setUserLoc] = useState<[number, number] | null>(null);
@@ -281,6 +283,42 @@ export default function Dialed() {
     return true;
   };
 
+  const addSpot = async (n: NewSpot) => {
+    if (!supabase) {
+      toast.error("Database not connected");
+      return false;
+    }
+    const [la, ln] = HOODS[n.neighborhood] ?? DOWNTOWN;
+    const lat = la + (Math.random() - 0.5) * 0.006;
+    const lng = ln + (Math.random() - 0.5) * 0.008;
+    const row: Record<string, unknown> = {
+      ...n,
+      signature_order: n.signature_order || null,
+      lat,
+      lng,
+      location: `SRID=4326;POINT(${lng} ${lat})`,
+      food_tags: [],
+      blurb: "Freshly added by the community — log the first cup.",
+      elo_rating: 1500,
+      log_count: 0,
+    };
+    let res = await supabase.from("cafes").insert(row).select().single();
+    if (res.error) {
+      delete row.location;
+      res = await supabase.from("cafes").insert(row).select().single();
+    }
+    if (res.error) {
+      toast.error("Couldn't add that spot", { description: res.error.message });
+      return false;
+    }
+    const created = res.data as Cafe;
+    setCafes((prev) => (prev.some((x) => x.id === created.id) ? prev : [...prev, created]));
+    setAddOpen(false);
+    toast.success(`${created.name} is on the map`, { description: "Live for everyone now" });
+    confetti({ particleCount: 70, spread: 70, origin: { y: 0.7 }, colors: ["#B85D3B", "#2F5D46", "#E6DDD0"] });
+    return true;
+  };
+
   const openNotes = async (c: Cafe) => {
     setNotesCafe(c);
     setNotes([]);
@@ -426,7 +464,12 @@ export default function Dialed() {
           <h2 className="font-display text-2xl font-semibold text-ink">
             {query ? <>Matches for <span className="italic text-terra">“{query}”</span></> : "The Index"}
           </h2>
-          <span className="font-mono text-xs text-muted">{visible.length} cafés</span>
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-xs text-muted">{visible.length} cafés</span>
+            <button onClick={() => setAddOpen(true)} className="rounded-full border border-dashed border-terra/50 px-3 py-1 text-xs font-semibold text-terra transition hover:bg-terra hover:text-paper">
+              + Add a missing spot
+            </button>
+          </div>
         </div>
 
         {view === "map" && (
@@ -488,6 +531,9 @@ export default function Dialed() {
 
       <Drawer open={logOpen} onClose={() => setLogOpen(false)} title="Log a Cup" kicker="15-second tasting note">
         <LogForm key={logKey} cafes={cafes} initialCafeId={logCafe} initialHandle={logHandle} onSubmit={submitLog} />
+      </Drawer>
+      <Drawer open={addOpen} onClose={() => setAddOpen(false)} title="Add a Missing Spot" kicker="Know a place we don't?">
+        <AddSpot onSubmit={addSpot} />
       </Drawer>
       <Drawer open={mineOpen} onClose={() => setMineOpen(false)} title="My Ranked List" kicker="Your Toronto, Beli-style">
         <MyList rows={myRows} />
