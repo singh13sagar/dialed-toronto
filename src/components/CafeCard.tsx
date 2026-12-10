@@ -1,6 +1,7 @@
 "use client";
-import { motion } from "motion/react";
-import { MapPin, MessageSquareQuote, Plus, Sparkles, Wrench } from "lucide-react";
+import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { ChevronDown, MapPin, MessageSquareQuote, Plus, Sparkles, Wrench } from "lucide-react";
 import type { Cafe } from "@/lib/types";
 import { CountUp, Pill, fmt, scoreColor, useFlash } from "./ui";
 
@@ -30,6 +31,7 @@ export function CafeCard({
   onNotes: () => void;
 }) {
   const eloFlash = useFlash(cafe.elo_rating);
+  const [open, setOpen] = useState(false);
   const tags = [...(cafe.vibe_tags ?? []).slice(0, 2), ...(cafe.food_tags ?? []).slice(0, 1)];
   return (
     <motion.article
@@ -54,8 +56,6 @@ export function CafeCard({
         {distanceKm != null && (
           <span className="rounded-md bg-matcha/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-matcha">{distanceKm < 10 ? distanceKm.toFixed(1) : Math.round(distanceKm)} km</span>
         )}
-        {cafe.roast_profile && <Pill>{cafe.roast_profile}</Pill>}
-        {cafe.food_tier && <Pill className="border-terra/25 bg-terra/5 text-terra">{cafe.food_tier}</Pill>}
       </div>
 
       <div className="mt-3">
@@ -79,31 +79,55 @@ export function CafeCard({
         <Metric label="Food" value={cafe.food_score} />
       </div>
 
-      <dl className="mt-4 space-y-1.5 text-sm">
-        {cafe.signature_order && (
-          <div className="flex gap-2">
-            <dt className="w-24 shrink-0 font-mono text-[10px] uppercase tracking-wider text-muted pt-0.5">Order</dt>
-            <dd className="font-medium text-ink">{cafe.signature_order}</dd>
-          </div>
-        )}
-        {cafe.gear_notes && (
-          <div className="flex gap-2">
-            <dt className="flex w-24 shrink-0 items-start gap-1 font-mono text-[10px] uppercase tracking-wider text-muted pt-0.5">
-              <Wrench size={10} className="mt-0.5" /> Gear
-            </dt>
-            <dd className="text-ink/80">{cafe.gear_notes}</dd>
-          </div>
-        )}
-      </dl>
-      {cafe.blurb && <p className="mt-3 line-clamp-2 font-display text-[15px] italic leading-snug text-muted">{cafe.blurb}</p>}
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="mt-3 flex items-center gap-1 self-start text-xs font-semibold text-muted transition hover:text-ink"
+        aria-expanded={open}
+      >
+        {open ? "Less" : "Order, gear & vibe"}
+        <ChevronDown size={14} className={`transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="flex flex-wrap gap-1.5 pt-3">
+              {cafe.roast_profile && <Pill>{cafe.roast_profile}</Pill>}
+              {cafe.food_tier && <Pill className="border-terra/25 bg-terra/5 text-terra">{cafe.food_tier}</Pill>}
+            </div>
+            <dl className="mt-3 space-y-1.5 text-sm">
+              {cafe.signature_order && (
+                <div className="flex gap-2">
+                  <dt className="w-24 shrink-0 font-mono text-[10px] uppercase tracking-wider text-muted pt-0.5">Order</dt>
+                  <dd className="font-medium text-ink">{cafe.signature_order}</dd>
+                </div>
+              )}
+              {cafe.gear_notes && (
+                <div className="flex gap-2">
+                  <dt className="flex w-24 shrink-0 items-start gap-1 font-mono text-[10px] uppercase tracking-wider text-muted pt-0.5">
+                    <Wrench size={10} className="mt-0.5" /> Gear
+                  </dt>
+                  <dd className="text-ink/80">{cafe.gear_notes}</dd>
+                </div>
+              )}
+            </dl>
+            {cafe.blurb && <p className="mt-3 line-clamp-2 font-display text-[15px] italic leading-snug text-muted">{cafe.blurb}</p>}
 
-      {tags.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {tags.map((t) => (
-            <Pill key={t}>{t}</Pill>
-          ))}
-        </div>
-      )}
+            {tags.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {tags.map((t) => (
+                  <Pill key={t}>{t}</Pill>
+                ))}
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="mt-auto flex gap-2 pt-5">
         <button

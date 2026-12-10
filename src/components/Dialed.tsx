@@ -34,12 +34,9 @@ const PRESETS = ["Bright washed pour-over", "Quiet + outlets + scratch bakery", 
 const has = (arr: string[] | null | undefined, re: RegExp) => (arr ?? []).some((x) => re.test(x));
 const FILTERS: { label: string; test: (c: Cafe) => boolean }[] = [
   { label: "All", test: () => true },
-  { label: "Light / Nordic", test: (c) => /light|nordic/i.test(c.roast_profile ?? "") },
   { label: "Pour-Over", test: (c) => has(c.brew_methods, /pour|v60|filter|chemex|kalita|origami/i) },
   { label: "Laptop Friendly", test: (c) => has(c.vibe_tags, /laptop|work|outlet|study/i) },
-  { label: "Scratch Bakery", test: (c) => /scratch/i.test(c.food_tier ?? "") || has(c.food_tags, /scratch/i) },
   { label: "Hi-Fi Vinyl", test: (c) => has(c.vibe_tags, /hi-?fi|vinyl|record|listening/i) },
-  { label: "Vegetarian Friendly", test: (c) => has(c.food_tags, /veg|plant/i) },
 ];
 
 const SORTS: { key: SortKey; label: string }[] = [
@@ -290,7 +287,7 @@ export default function Dialed() {
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* HERO */}
-        <section className="relative isolate grid gap-8 py-10 lg:grid-cols-[1.25fr_1fr] lg:items-center lg:gap-12 lg:py-20">
+        <section className="relative isolate grid gap-8 py-10 lg:grid-cols-[1.25fr_1fr] lg:items-center lg:gap-12 lg:py-14">
           <WarmAurora />
           <div>
             <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-terra">Issue 01 · Toronto · Winter 2026</div>
@@ -315,42 +312,42 @@ export default function Dialed() {
                 <Shiny>We don&apos;t.</Shiny>
               </motion.span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-              A living index of Toronto&apos;s specialty coffee — scored on the cup, the room and the food, ranked head-to-head by people who actually drink it.
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted sm:text-lg">
+              Toronto specialty coffee, ranked head-to-head on the cup, the room and the food.
             </p>
 
-            <div className="mt-7">
-              <div className="flex items-center gap-2 rounded-full border border-hair bg-paper/80 px-5 py-3.5 backdrop-blur shadow-[0_10px_30px_-22px_rgba(28,22,19,0.6)] focus-within:border-terra">
-                <Search size={18} className="shrink-0 text-muted" />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Describe your palate + vibe… “natural Ethiopian, quiet, good croissant”"
-                  className="w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-muted/70"
-                />
-                {query && (
-                  <button onClick={() => setQuery("")} aria-label="Clear" className="rounded-full p-1 text-muted hover:bg-cream hover:text-ink">
-                    <X size={16} />
-                  </button>
-                )}
-              </div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {PRESETS.map((p) => (
-                  <button
-                    key={p}
-                    onClick={() => runPreset(p)}
-                    className={`rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition hover:-translate-y-0.5 ${
-                      query === p ? "border-terra bg-terra text-paper" : "border-hair bg-paper text-ink hover:border-terra/60"
-                    }`}
-                  >
-                    {p}
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
 
           <Battle pair={pair} onVote={vote} onShuffle={nextPair} />
+        </section>
+        <section className="mx-auto max-w-3xl pb-8 lg:-mt-4">
+          <div className="flex items-center gap-2 rounded-full border border-hair bg-paper/80 px-5 py-3.5 backdrop-blur shadow-[0_10px_30px_-22px_rgba(28,22,19,0.6)] focus-within:border-terra">
+            <Search size={18} className="shrink-0 text-muted" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Describe your palate + vibe… “natural Ethiopian, quiet, good croissant”"
+              className="w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-muted/70"
+            />
+            {query && (
+              <button onClick={() => setQuery("")} aria-label="Clear" className="rounded-full p-1 text-muted hover:bg-cream hover:text-ink">
+                <X size={16} />
+              </button>
+            )}
+          </div>
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            {PRESETS.map((p) => (
+              <button
+                key={p}
+                onClick={() => runPreset(p)}
+                className={`rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition hover:-translate-y-0.5 ${
+                  query === p ? "border-terra bg-terra text-paper" : "border-hair bg-paper text-ink hover:border-terra/60"
+                }`}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
         </section>
 
         {/* FILTER + SORT */}

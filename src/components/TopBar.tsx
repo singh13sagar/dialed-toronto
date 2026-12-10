@@ -1,5 +1,6 @@
 "use client";
 import { Coffee, Plus } from "lucide-react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Cafe, CupLog } from "@/lib/types";
 import { CountUp, fmt, scoreColor } from "./ui";
@@ -43,52 +44,48 @@ export function TopBar({ totalCups, online, onLog }: { totalCups: number; online
 }
 
 export function Ticker({ logs, cafes }: { logs: CupLog[]; cafes: Map<string, Cafe> }) {
-  if (!logs.length) {
-    return (
-      <div className="border-b border-hair bg-paper/70 py-2 text-center text-xs text-muted">
-        Waiting for the first tasting note of the night…
-      </div>
-    );
-  }
-  const items = logs.slice(0, 20);
-  const row = (keyPrefix: string) =>
-    items.map((l) => {
-      const cafe = cafes.get(l.cafe_id);
-      return (
-        <span key={keyPrefix + l.id} className="flex shrink-0 items-center gap-2 px-5 text-[13px]">
-          <span className="font-semibold text-ink">@{l.author_handle ?? "anon"}</span>
-          <span className="text-hair">·</span>
-          <span className="font-display italic text-ink">{cafe?.name ?? "somewhere good"}</span>
-          {l.drink_ordered && (
-            <>
-              <span className="text-hair">·</span>
-              <span className="text-muted">{l.drink_ordered}</span>
-            </>
-          )}
-          <span className="text-hair">·</span>
-          <span className={`font-mono font-semibold ${scoreColor(l.cup_score)}`}>{fmt(l.cup_score)} Cup</span>
-          {l.one_liner && <span className="max-w-[28ch] truncate text-muted">— “{l.one_liner}”</span>}
-          <span className="pl-3 text-terra/50">✦</span>
-        </span>
-      );
-    });
+  const [i, setI] = useState(0);
+  const items = logs.slice(0, 15);
+  const latest = items[0]?.id;
+  useEffect(() => {
+    const reset = setTimeout(() => setI(0), 0);
+    return () => clearTimeout(reset);
+  }, [latest]);
+  useEffect(() => {
+    if (items.length < 2) return;
+    const t = setInterval(() => setI((n) => (n + 1) % items.length), 6000);
+    return () => clearInterval(t);
+  }, [items.length]);
+
+  const l = items[i % Math.max(1, items.length)];
+  const cafe = l ? cafes.get(l.cafe_id) : undefined;
   return (
-    <div className="relative overflow-hidden border-b border-hair bg-paper/80">
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 flex items-center bg-gradient-to-r from-paper via-paper to-transparent pl-4 pr-8">
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-terra">Tasting notes</span>
+    <div className="border-b border-hair/70 bg-paper/60">
+      <div className="mx-auto flex h-10 max-w-6xl items-center gap-3 overflow-hidden px-4 sm:px-6">
+        <span className="shrink-0 font-mono text-[10px] font-semibold uppercase tracking-widest text-terra">Just tasted</span>
+        <div className="relative h-full min-w-0 flex-1">
+          <AnimatePresence mode="wait">
+            {l ? (
+              <motion.div
+                key={l.id}
+                initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -12, filter: "blur(4px)" }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute inset-0 flex items-center gap-2 truncate text-[13px]"
+              >
+                <span className="font-semibold text-ink">@{l.author_handle ?? "anon"}</span>
+                <span className="text-muted">at</span>
+                <span className="font-display italic text-ink">{cafe?.name ?? "somewhere good"}</span>
+                <span className={`font-mono font-semibold ${scoreColor(l.cup_score)}`}>{fmt(l.cup_score)}</span>
+                {l.one_liner && <span className="truncate text-muted">“{l.one_liner}”</span>}
+              </motion.div>
+            ) : (
+              <span className="absolute inset-0 flex items-center text-[13px] text-muted">Waiting for the first tasting note…</span>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
-      <AnimatePresence initial={false}>
-        <motion.div
-          key={items[0]?.id}
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="marquee flex w-max py-2.5 pl-36"
-        >
-          {row("a")}
-          {row("b")}
-        </motion.div>
-      </AnimatePresence>
     </div>
   );
 }
