@@ -113,3 +113,27 @@ input[type="range"].dial::-moz-range-thumb {
 @media (prefers-reduced-motion: reduce) {
   .blob, .shiny, .marquee, .floaty { animation: none !important; }
 }
+
+/* ---------- map pins ---------- */
+.pin-wrap { background: none !important; border: none !important; }
+.pin {
+  transform: translate(-50%, -100%);
+  display: inline-flex; align-items: center; gap: 6px;
+  white-space: nowrap;
+  background: #FFFDF9; border: 1px solid #E6DDD0; border-radius: 999px;
+  padding: 3px 9px 3px 3px;
+  box-shadow: 0 6px 16px -8px rgba(28,22,19,0.5);
+  font-family: var(--font-jakarta), sans-serif; font-size: 11px; font-weight: 600; color: #1C1613;
+  cursor: pointer; transition: transform .2s ease;
+}
+.pin:hover { transform: translate(-50%, -100%) scale(1.08); }
+.pin-score {
+  font-family: var(--font-jetbrains), monospace; font-size: 11px; font-weight: 700;
+  background: #B85D3B; color: #FFFDF9; border-radius: 999px; padding: 2px 6px;
+}
+.pin-elite .pin-score { background: #2F5D46; }
+.pin-sel { background: #1C1613; color: #FAF7F2; border-color: #1C1613; transform: translate(-50%, -100%) scale(1.12); }
+.pin-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+.me-dot { width: 14px; height: 14px; transform: translate(-50%, -50%); border-radius: 999px; background: #2F5D46; border: 3px solid #FFFDF9; animation: livepulse 1.8s infinite; }
+.leaflet-container { background: #F3EEE6; font-family: var(--font-jakarta), sans-serif; }
+.leaflet-control-attribution { font-size: 9px !important; background: rgba(255,253,249,.7) !important; }

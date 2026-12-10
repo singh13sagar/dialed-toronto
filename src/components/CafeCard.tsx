@@ -20,7 +20,9 @@ export function CafeCard({
   reasons,
   onLog,
   onNotes,
+  distanceKm,
 }: {
+  distanceKm?: number;
   cafe: Cafe;
   rank: number;
   reasons?: string[];
@@ -49,6 +51,9 @@ export function CafeCard({
         >
           <CountUp value={cafe.elo_rating ?? 1500} /> ELO
         </span>
+        {distanceKm != null && (
+          <span className="rounded-md bg-matcha/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-matcha">{distanceKm < 10 ? distanceKm.toFixed(1) : Math.round(distanceKm)} km</span>
+        )}
         {cafe.roast_profile && <Pill>{cafe.roast_profile}</Pill>}
         {cafe.food_tier && <Pill className="border-terra/25 bg-terra/5 text-terra">{cafe.food_tier}</Pill>}
       </div>

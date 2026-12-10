@@ -34,5 +34,5 @@ export type CupLog = {
   created_at: string;
 };
 
-export type SortKey = "elo" | "cup" | "vibe" | "food";
+export type SortKey = "elo" | "cup" | "vibe" | "food" | "near";
 export type Dimension = "cup" | "vibe" | "food";
