@@ -6,10 +6,10 @@ import type { Cafe, Dimension } from "@/lib/types";
 import { fmt, scoreColor } from "./ui";
 import { Spotlight, ClickSpark } from "./fx";
 
-const DIMS: { key: Dimension; label: string }[] = [
-  { key: "cup", label: "Better Cup" },
-  { key: "vibe", label: "Better Vibe" },
-  { key: "food", label: "Better Food" },
+const DIMS: { key: Dimension; q: string; tag: string }[] = [
+  { key: "cup", q: "Which pours the better cup?", tag: "Cup" },
+  { key: "vibe", q: "Which room would you rather sit in?", tag: "Vibe" },
+  { key: "food", q: "Which has the better food?", tag: "Food" },
 ];
 
 export function Battle({
@@ -21,14 +21,19 @@ export function Battle({
   onVote: (winner: Cafe, loser: Cafe, dim: Dimension) => void;
   onShuffle: () => void;
 }) {
-  const [dim, setDim] = useState<Dimension>("cup");
+  const [round, setRound] = useState(0);
+  const D = DIMS[round % DIMS.length];
+  const dim = D.key;
   const [picked, setPicked] = useState<string | null>(null);
 
   const vote = (w: Cafe, l: Cafe) => {
     if (picked) return;
     setPicked(w.id);
     onVote(w, l, dim);
-    setTimeout(() => setPicked(null), 650);
+    setTimeout(() => {
+      setPicked(null);
+      setRound((r) => r + 1);
+    }, 650);
   };
 
   return (
@@ -43,21 +48,18 @@ export function Battle({
           <Shuffle size={15} />
         </button>
       </div>
-      <p className="mt-2 font-display text-xl leading-snug text-ink">Which one would you rather walk to right now?</p>
-
-      <div className="mt-3 flex gap-1.5 rounded-full border border-hair bg-cream p-1">
-        {DIMS.map((d) => (
-          <button
-            key={d.key}
-            onClick={() => setDim(d.key)}
-            className={`flex-1 rounded-full px-2 py-1.5 text-xs font-semibold transition ${
-              dim === d.key ? "bg-ink text-cream shadow" : "text-muted hover:text-ink"
-            }`}
-          >
-            {d.label}
-          </button>
-        ))}
-      </div>
+      <AnimatePresence mode="wait">
+        <motion.p
+          key={dim}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.3 }}
+          className="mt-2 font-display text-2xl leading-snug text-ink"
+        >
+          {D.q}
+        </motion.p>
+      </AnimatePresence>
 
       <ClickSpark className="mt-4">
       <div className="relative grid grid-cols-2 gap-3">
