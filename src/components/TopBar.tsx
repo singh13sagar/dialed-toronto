@@ -25,11 +25,6 @@ export function TopBar({ totalCups, online, myCount, onMine, onLog }: { totalCup
               <CountUp value={online} /> tasting live
             </span>
           </div>
-          <div className="hidden items-center rounded-full border border-hair bg-paper px-2.5 py-1 md:flex">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
-              <CountUp value={totalCups} /> cups logged
-            </span>
-          </div>
         </div>
         <div className="flex items-center gap-2">
         <button
