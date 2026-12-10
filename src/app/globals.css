@@ -137,3 +137,8 @@ input[type="range"].dial::-moz-range-thumb {
 .me-dot { width: 14px; height: 14px; transform: translate(-50%, -50%); border-radius: 999px; background: #2F5D46; border: 3px solid #FFFDF9; animation: livepulse 1.8s infinite; }
 .leaflet-container { background: #F3EEE6; font-family: var(--font-jakarta), sans-serif; }
 .leaflet-control-attribution { font-size: 9px !important; background: rgba(255,253,249,.7) !important; }
+html, body { overflow-x: clip; }
+.aurora {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 70%, transparent);
+}

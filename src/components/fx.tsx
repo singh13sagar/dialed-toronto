@@ -29,7 +29,7 @@ export function Spotlight({
 /** Slow drifting warm aurora blobs — pure CSS, cheap on mobile. */
 export function WarmAurora() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+    <div aria-hidden className="aurora pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden">
       <div className="blob blob-a" />
       <div className="blob blob-b" />
       <div className="blob blob-c" />
