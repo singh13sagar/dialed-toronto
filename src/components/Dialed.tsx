@@ -266,7 +266,7 @@ export default function Dialed() {
     setView("list");
     setHighlight(lastWin);
     setTimeout(() => document.getElementById(`cafe-${lastWin}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
-    setTimeout(() => setHighlight(null), 3200);
+    setTimeout(() => setHighlight(null), 5000);
   };
 
   const openLog = (cafeId?: string) => {
