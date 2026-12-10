@@ -61,7 +61,7 @@ export function Battle({
         </motion.p>
       </AnimatePresence>
 
-      <div className="mt-3 flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-widest text-terra">
+      <div className="mt-3 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-widest text-ink">
         <span className="h-px flex-1 bg-hair" /> Tap one to vote <span className="h-px flex-1 bg-hair" />
       </div>
       <ClickSpark className="mt-3">

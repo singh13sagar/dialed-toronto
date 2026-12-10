@@ -5,7 +5,7 @@ import { animate } from "motion/react";
 export function scoreColor(v: number | null | undefined) {
   if (v == null) return "text-muted";
   if (v >= 9) return "text-matcha";
-  if (v >= 8) return "text-terra";
+  if (v >= 8) return "text-ink";
   return "text-muted";
 }
 
