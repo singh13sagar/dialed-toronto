@@ -1,17 +1,42 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
-import { Check, MapPin, Search, X } from "lucide-react";
+import { Check, Loader2, MapPin, Plus, Search, X } from "lucide-react";
+import { HOODS } from "./AddSpot";
 import type { Cafe } from "@/lib/types";
 import { fmt } from "./ui";
 
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 /** Tappable, searchable café chooser. Collapses to a single "selected" card once picked. */
-export function CafePicker({ cafes, value, onChange }: { cafes: Cafe[]; value: string; onChange: (id: string) => void }) {
+export function CafePicker({
+  cafes,
+  value,
+  onChange,
+  onCreate,
+}: {
+  cafes: Cafe[];
+  value: string;
+  onChange: (id: string) => void;
+  onCreate?: (name: string, neighborhood: string) => Promise<string | null>;
+}) {
   const selected = cafes.find((c) => c.id === value) ?? null;
   const [open, setOpen] = useState(!selected);
   const [q, setQ] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const [adding, setAdding] = useState(false); // showing the neighbourhood step
+  const [busy, setBusy] = useState(false);
+
+  const create = async (hood: string) => {
+    if (!onCreate || busy) return;
+    setBusy(true);
+    const id = await onCreate(q.trim().slice(0, 60), hood);
+    setBusy(false);
+    if (id) {
+      onChange(id);
+      setAdding(false);
+      setOpen(false);
+    }
+  };
 
   const list = useMemo(() => {
     const n = norm(q.trim());
@@ -48,14 +73,17 @@ export function CafePicker({ cafes, value, onChange }: { cafes: Cafe[]; value: s
         <input
           ref={input}
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setAdding(false);
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
               if (list[0]) {
                 onChange(list[0].id);
                 setOpen(false);
-              }
+              } else if (onCreate && q.trim().length > 1) setAdding(true);
             }
           }}
           placeholder={`Search ${cafes.length} cafés or a neighbourhood`}
@@ -72,7 +100,7 @@ export function CafePicker({ cafes, value, onChange }: { cafes: Cafe[]; value: s
           </button>
         ) : null}
       </div>
-      <ul role="listbox" aria-label="Cafés" className="max-h-60 overflow-y-auto overscroll-contain">
+      <ul role="listbox" aria-label="Cafés" className="max-h-72 overflow-y-auto overscroll-contain">
         {list.map((c) => {
           const on = c.id === value;
           return (
@@ -99,7 +127,51 @@ export function CafePicker({ cafes, value, onChange }: { cafes: Cafe[]; value: s
             </li>
           );
         })}
-        {!list.length && <li className="px-4 py-6 text-center text-sm text-muted">No café matches “{q}”. Try a neighbourhood.</li>}
+        {!list.length && !q.trim() && <li className="px-4 py-6 text-center text-sm text-muted">No cafés yet.</li>}
+        {q.trim().length > 1 && onCreate && !adding && !list.some((c) => norm(c.name) === norm(q.trim())) && (
+          <li>
+            <button
+              type="button"
+              onClick={() => setAdding(true)}
+              className="flex w-full items-center gap-3 bg-cream px-4 py-3 text-left transition hover:bg-terra/20 focus-visible:bg-terra/20 focus-visible:outline-none"
+            >
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-terra text-ink">
+                <Plus size={16} strokeWidth={3} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold text-ink">Add “{q.trim()}” as a new spot</span>
+                <span className="block text-xs text-muted">{list.length ? "Not the one above? Put it on the map." : "Not on the list yet? Put it on the map."}</span>
+              </span>
+            </button>
+          </li>
+        )}
+        {adding && (
+          <li className="bg-cream px-4 py-3">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-ink">Where is “{q.trim()}”?</span>
+              {busy ? (
+                <Loader2 size={16} className="animate-spin text-ink" />
+              ) : (
+                <button type="button" onClick={() => setAdding(false)} className="text-xs font-semibold text-muted hover:text-ink">
+                  Back
+                </button>
+              )}
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {Object.keys(HOODS).map((h) => (
+                <button
+                  type="button"
+                  key={h}
+                  disabled={busy}
+                  onClick={() => create(h)}
+                  className="min-h-9 rounded-full border-2 border-ink/25 bg-paper px-3 py-1 text-[13px] font-semibold text-ink transition hover:border-ink active:scale-95 disabled:opacity-50"
+                >
+                  {h}
+                </button>
+              ))}
+            </div>
+          </li>
+        )}
       </ul>
     </div>
   );
