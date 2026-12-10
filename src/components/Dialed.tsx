@@ -55,6 +55,7 @@ export default function Dialed() {
   const [cafes, setCafes] = useState<Cafe[]>([]);
   const [logs, setLogs] = useState<CupLog[]>([]);
   const [totalCups, setTotalCups] = useState(0);
+  const [online, setOnline] = useState(1);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All");
@@ -114,8 +115,16 @@ export default function Dialed() {
         setNotes((prev) => (prev.length && prev[0]?.cafe_id === row.cafe_id && !prev.some((x) => x.id === row.id) ? [row, ...prev] : prev));
       })
       .subscribe();
+    const key = Math.random().toString(36).slice(2);
+    const presence = sb.channel("dialed-presence", { config: { presence: { key } } });
+    presence
+      .on("presence", { event: "sync" }, () => setOnline(Math.max(1, Object.keys(presence.presenceState()).length)))
+      .subscribe(async (status) => {
+        if (status === "SUBSCRIBED") await presence.track({ at: Date.now() });
+      });
     return () => {
       sb.removeChannel(ch);
+      sb.removeChannel(presence);
     };
   }, []);
 
@@ -216,7 +225,7 @@ export default function Dialed() {
 
   return (
     <div>
-      <TopBar totalCups={totalCups} onLog={() => openLog()} />
+      <TopBar totalCups={totalCups} online={online} onLog={() => openLog()} />
       <Ticker logs={logs} cafes={cafeMap} />
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6">

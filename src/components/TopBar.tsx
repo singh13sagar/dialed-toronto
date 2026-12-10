@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { Cafe, CupLog } from "@/lib/types";
 import { CountUp, fmt, scoreColor } from "./ui";
 
-export function TopBar({ totalCups, onLog }: { totalCups: number; onLog: () => void }) {
+export function TopBar({ totalCups, online, onLog }: { totalCups: number; online: number; onLog: () => void }) {
   return (
     <header className="sticky top-0 z-30 border-b border-hair bg-cream/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -21,7 +21,12 @@ export function TopBar({ totalCups, onLog }: { totalCups: number; onLog: () => v
           <div className="ml-1 flex items-center gap-1.5 rounded-full border border-matcha/25 bg-matcha/8 px-2.5 py-1">
             <span className="live-dot h-1.5 w-1.5 rounded-full bg-matcha" />
             <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-matcha">
-              Live · <CountUp value={totalCups} /> cups
+              <CountUp value={online} /> tasting live
+            </span>
+          </div>
+          <div className="hidden items-center rounded-full border border-hair bg-paper px-2.5 py-1 md:flex">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
+              <CountUp value={totalCups} /> cups logged
             </span>
           </div>
         </div>
