@@ -13,6 +13,7 @@ import { CafeCard } from "./CafeCard";
 import { Drawer } from "./Drawer";
 import { LogForm, randomHandle, type LogPayload } from "./LogForm";
 import { Notes } from "./Notes";
+import { WarmAurora, Shiny } from "./fx";
 
 const PRESETS = ["Bright washed pour-over", "Quiet + outlets + scratch bakery", "Hi-fi vinyl date spot", "Vegetarian savory food"];
 
@@ -230,10 +231,11 @@ export default function Dialed() {
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* HERO */}
-        <section className="grid gap-8 py-10 lg:grid-cols-[1.25fr_1fr] lg:items-center lg:gap-12 lg:py-16">
+        <section className="relative isolate grid gap-8 py-10 lg:grid-cols-[1.25fr_1fr] lg:items-center lg:gap-12 lg:py-20">
+          <WarmAurora />
           <div>
             <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-terra">Issue 01 · Toronto · Winter 2026</div>
-            <h1 className="mt-4 font-display text-[40px] font-semibold leading-[1.02] tracking-tight text-ink sm:text-6xl">
+            <h1 className="mt-4 font-display text-[40px] font-medium leading-[1.02] tracking-tight text-ink sm:text-6xl">
               {HEADLINE.map((w, i) => (
                 <motion.span
                   key={i}
@@ -246,12 +248,12 @@ export default function Dialed() {
                 </motion.span>
               ))}
               <motion.span
-                className="inline-block italic text-terra"
+                className="inline-block italic"
                 initial={{ opacity: 0, filter: "blur(10px)", y: 12 }}
                 animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
                 transition={{ delay: 0.05 * HEADLINE.length + 0.15, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
               >
-                We don&apos;t.
+                <Shiny>We don&apos;t.</Shiny>
               </motion.span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
@@ -259,7 +261,7 @@ export default function Dialed() {
             </p>
 
             <div className="mt-7">
-              <div className="flex items-center gap-2 rounded-2xl border border-hair bg-paper px-4 py-3 shadow-[0_10px_30px_-22px_rgba(28,22,19,0.6)] focus-within:border-terra">
+              <div className="flex items-center gap-2 rounded-full border border-hair bg-paper/80 px-5 py-3.5 backdrop-blur shadow-[0_10px_30px_-22px_rgba(28,22,19,0.6)] focus-within:border-terra">
                 <Search size={18} className="shrink-0 text-muted" />
                 <input
                   value={query}

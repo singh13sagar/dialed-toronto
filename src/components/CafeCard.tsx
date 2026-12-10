@@ -36,7 +36,9 @@ export function CafeCard({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97 }}
       transition={{ type: "spring", stiffness: 260, damping: 30 }}
-      className="group flex flex-col rounded-3xl border border-hair bg-paper p-5 shadow-[0_1px_0_rgba(28,22,19,0.03)] transition-shadow hover:shadow-[0_24px_50px_-30px_rgba(28,22,19,0.5)] sm:p-6"
+      onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`); e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`); }}
+      className="spotlight group relative flex flex-col rounded-[28px] border border-hair/80 bg-paper p-5 shadow-[0_1px_0_rgba(28,22,19,0.03)] transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-36px_rgba(28,22,19,0.45)] sm:p-6"
+      style={{ ["--spot" as string]: "rgba(184, 93, 59, 0.08)" }}
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-sm font-bold text-ink">#{String(rank).padStart(2, "0")}</span>

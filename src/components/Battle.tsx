@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Swords, Shuffle } from "lucide-react";
 import type { Cafe, Dimension } from "@/lib/types";
 import { fmt, scoreColor } from "./ui";
+import { Spotlight } from "./fx";
 
 const DIMS: { key: Dimension; label: string }[] = [
   { key: "cup", label: "Better Cup" },
@@ -31,7 +32,7 @@ export function Battle({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-hair bg-paper p-5 shadow-[0_20px_50px_-30px_rgba(28,22,19,0.45)] sm:p-6">
+    <Spotlight color="rgba(47, 93, 70, 0.10)" className="overflow-hidden rounded-[28px] border border-hair/80 bg-paper/85 p-5 shadow-[0_30px_80px_-40px_rgba(28,22,19,0.5)] backdrop-blur-xl sm:p-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Swords size={16} className="text-terra" />
@@ -123,6 +124,6 @@ export function Battle({
         </div>
       </div>
       <p className="mt-3 text-center text-[11px] text-muted">One tap = one vote. Rankings update live for everyone.</p>
-    </div>
+    </Spotlight>
   );
 }

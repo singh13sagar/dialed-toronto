@@ -70,3 +70,46 @@ input[type="range"].dial::-moz-range-thumb {
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
+
+/* ---------- chill fx ---------- */
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 60%);
+}
+.spotlight:hover::after { opacity: 1; }
+
+.blob {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(70px);
+  opacity: 0.55;
+  will-change: transform;
+}
+.blob-a { width: 420px; height: 420px; left: -120px; top: -80px; background: #F1D3C0; animation: drift-a 22s ease-in-out infinite alternate; }
+.blob-b { width: 360px; height: 360px; right: -80px; top: 40px; background: #D7E3D6; animation: drift-b 26s ease-in-out infinite alternate; }
+.blob-c { width: 300px; height: 300px; left: 35%; bottom: -160px; background: #EFE2CC; animation: drift-a 30s ease-in-out infinite alternate-reverse; }
+@keyframes drift-a { from { transform: translate(0, 0) scale(1); } to { transform: translate(60px, 40px) scale(1.15); } }
+@keyframes drift-b { from { transform: translate(0, 0) scale(1.05); } to { transform: translate(-70px, 50px) scale(0.9); } }
+
+.shiny {
+  background: linear-gradient(110deg, #B85D3B 35%, #F3C9A8 50%, #B85D3B 65%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 4.5s linear infinite;
+}
+@keyframes shine { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.floaty { animation: floaty 6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .blob, .shiny, .marquee, .floaty { animation: none !important; }
+}
