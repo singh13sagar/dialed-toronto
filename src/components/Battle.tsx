@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { AnimatePresence, motion, useMotionValue, useSpring, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { Swords, Shuffle } from "lucide-react";
 import type { Cafe, Dimension } from "@/lib/types";
 import { fmt, scoreColor } from "./ui";
@@ -71,7 +71,7 @@ export function Battle({
               const lost = picked && picked !== c.id;
               const score = dim === "cup" ? c.cup_score : dim === "vibe" ? c.vibe_score : c.food_score;
               return (
-                <TiltButton
+                <motion.button
                   key={c.id + i}
                   layout
                   initial={{ opacity: 0, y: 14, rotate: i ? 1.5 : -1.5 }}
@@ -112,7 +112,7 @@ export function Battle({
                       +16 ELO
                     </motion.span>
                   )}
-                </TiltButton>
+                </motion.button>
               );
             })}
           </AnimatePresence>
@@ -132,29 +132,3 @@ export function Battle({
   );
 }
 
-/** Pointer-follow 3D tilt (React Bits TiltedCard-style), subtle. */
-function TiltButton(props: React.ComponentProps<typeof motion.button>) {
-  const reduce = useReducedMotion();
-  const rx = useMotionValue(0);
-  const ry = useMotionValue(0);
-  const srx = useSpring(rx, { stiffness: 220, damping: 18 });
-  const sry = useSpring(ry, { stiffness: 220, damping: 18 });
-  return (
-    <motion.button
-      {...props}
-      style={{ ...(props.style ?? {}), rotateX: srx, rotateY: sry, transformPerspective: 700 }}
-      onMouseMove={(e) => {
-        if (reduce) return;
-        const r = e.currentTarget.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width - 0.5;
-        const py = (e.clientY - r.top) / r.height - 0.5;
-        ry.set(px * 12);
-        rx.set(-py * 12);
-      }}
-      onMouseLeave={() => {
-        rx.set(0);
-        ry.set(0);
-      }}
-    />
-  );
-}

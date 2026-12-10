@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Cafe, CupLog } from "@/lib/types";
 import { CountUp, fmt, scoreColor } from "./ui";
-import { Magnet } from "./fx";
 
 export function TopBar({ totalCups, online, myCount, onMine, onLog }: { totalCups: number; online: number; myCount: number; onMine: () => void; onLog: () => void }) {
   return (
@@ -41,7 +40,6 @@ export function TopBar({ totalCups, online, myCount, onMine, onLog }: { totalCup
           <span className="hidden sm:inline">My List</span>
           <span className="font-mono text-xs text-muted">({myCount})</span>
         </button>
-        <Magnet>
         <button
           onClick={onLog}
           className="group flex items-center gap-1.5 rounded-full bg-terra px-4 py-2 text-sm font-semibold text-paper shadow-[0_6px_18px_-8px_rgba(184,93,59,0.8)] transition hover:-translate-y-0.5 hover:bg-terra-dark active:translate-y-0"
@@ -50,7 +48,6 @@ export function TopBar({ totalCups, online, myCount, onMine, onLog }: { totalCup
           <span className="hidden sm:inline">Log a Cup</span>
           <span className="sm:hidden">Log</span>
         </button>
-        </Magnet>
         </div>
       </div>
     </header>
