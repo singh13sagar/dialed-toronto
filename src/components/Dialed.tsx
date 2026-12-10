@@ -1,0 +1,371 @@
+"use client";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { Search, X, ArrowDownWideNarrow } from "lucide-react";
+import { toast } from "sonner";
+import confetti from "canvas-confetti";
+import { supabase, ensureAnonSession } from "@/lib/supabase";
+import { searchCafes } from "@/lib/search";
+import type { Cafe, CupLog, Dimension, SortKey } from "@/lib/types";
+import { TopBar, Ticker } from "./TopBar";
+import { Battle } from "./Battle";
+import { CafeCard } from "./CafeCard";
+import { Drawer } from "./Drawer";
+import { LogForm, randomHandle, type LogPayload } from "./LogForm";
+import { Notes } from "./Notes";
+
+const PRESETS = ["Bright washed pour-over", "Quiet + outlets + scratch bakery", "Hi-fi vinyl date spot", "Vegetarian savory food"];
+
+const has = (arr: string[] | null | undefined, re: RegExp) => (arr ?? []).some((x) => re.test(x));
+const FILTERS: { label: string; test: (c: Cafe) => boolean }[] = [
+  { label: "All", test: () => true },
+  { label: "Light / Nordic", test: (c) => /light|nordic/i.test(c.roast_profile ?? "") },
+  { label: "Pour-Over", test: (c) => has(c.brew_methods, /pour|v60|filter|chemex|kalita|origami/i) },
+  { label: "Laptop Friendly", test: (c) => has(c.vibe_tags, /laptop|work|outlet|study/i) },
+  { label: "Scratch Bakery", test: (c) => /scratch/i.test(c.food_tier ?? "") || has(c.food_tags, /scratch/i) },
+  { label: "Hi-Fi Vinyl", test: (c) => has(c.vibe_tags, /hi-?fi|vinyl|record|listening/i) },
+  { label: "Vegetarian Friendly", test: (c) => has(c.food_tags, /veg|plant/i) },
+];
+
+const SORTS: { key: SortKey; label: string }[] = [
+  { key: "elo", label: "Elo Rank" },
+  { key: "cup", label: "Best Cup" },
+  { key: "vibe", label: "Best Vibe" },
+  { key: "food", label: "Best Food" },
+];
+
+const sortVal = (c: Cafe, k: SortKey) =>
+  k === "elo" ? c.elo_rating ?? 0 : Number((k === "cup" ? c.cup_score : k === "vibe" ? c.vibe_score : c.food_score) ?? 0);
+
+function pickPair(cafes: Cafe[], prev?: [Cafe, Cafe] | null): [Cafe, Cafe] | null {
+  if (cafes.length < 2) return null;
+  for (let tries = 0; tries < 8; tries++) {
+    const a = Math.floor(Math.random() * cafes.length);
+    let b = Math.floor(Math.random() * (cafes.length - 1));
+    if (b >= a) b++;
+    const p: [Cafe, Cafe] = [cafes[a], cafes[b]];
+    if (!prev || (p[0].id !== prev[0].id && p[0].id !== prev[1].id) || tries === 7) return p;
+  }
+  return [cafes[0], cafes[1]];
+}
+
+const HEADLINE = "Google Maps rates coffee on vibes and caramel syrup.".split(" ");
+
+export default function Dialed() {
+  const [cafes, setCafes] = useState<Cafe[]>([]);
+  const [logs, setLogs] = useState<CupLog[]>([]);
+  const [totalCups, setTotalCups] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("All");
+  const [sort, setSort] = useState<SortKey>("elo");
+  const [pairIds, setPairIds] = useState<[string, string] | null>(null);
+  const [logOpen, setLogOpen] = useState(false);
+  const [logCafe, setLogCafe] = useState<string | null>(null);
+  const [logKey, setLogKey] = useState(0);
+  const [logHandle, setLogHandle] = useState("");
+  const [notesCafe, setNotesCafe] = useState<Cafe | null>(null);
+  const [notes, setNotes] = useState<CupLog[]>([]);
+  const [notesLoading, setNotesLoading] = useState(false);
+  const userId = useRef<string | null>(null);
+  const handle = useRef<string>("");
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  // boot: anon auth + data + realtime
+  useEffect(() => {
+    handle.current = (typeof window !== "undefined" && localStorage.getItem("dialed_handle")) || randomHandle();
+    try {
+      localStorage.setItem("dialed_handle", handle.current);
+    } catch {}
+    const sb = supabase;
+    if (!sb) {
+      setTimeout(() => setLoading(false), 0);
+      return;
+    }
+    ensureAnonSession().then((id) => (userId.current = id));
+
+    (async () => {
+      const [c, l, count] = await Promise.all([
+        sb.from("cafes").select("*").order("elo_rating", { ascending: false }),
+        sb.from("cup_logs").select("*").order("created_at", { ascending: false }).limit(30),
+        sb.from("cup_logs").select("id", { count: "exact", head: true }),
+      ]);
+      if (c.data) {
+        setCafes(c.data as Cafe[]);
+        const p = pickPair(c.data as Cafe[]);
+        if (p) setPairIds([p[0].id, p[1].id]);
+      }
+      if (l.data) setLogs(l.data as CupLog[]);
+      setTotalCups(count.count ?? (l.data?.length ?? 0));
+      setLoading(false);
+    })();
+
+    const ch = sb
+      .channel("dialed-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "cafes" }, (payload) => {
+        const row = payload.new as Cafe;
+        if (!row?.id) return;
+        setCafes((prev) => (prev.some((x) => x.id === row.id) ? prev.map((x) => (x.id === row.id ? { ...x, ...row } : x)) : [...prev, row]));
+      })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "cup_logs" }, (payload) => {
+        const row = payload.new as CupLog;
+        setLogs((prev) => (prev.some((x) => x.id === row.id) ? prev : [row, ...prev].slice(0, 40)));
+        setTotalCups((n) => n + 1);
+        setNotes((prev) => (prev.length && prev[0]?.cafe_id === row.cafe_id && !prev.some((x) => x.id === row.id) ? [row, ...prev] : prev));
+      })
+      .subscribe();
+    return () => {
+      sb.removeChannel(ch);
+    };
+  }, []);
+
+  const cafeMap = useMemo(() => new Map(cafes.map((c) => [c.id, c])), [cafes]);
+  const pair = useMemo<[Cafe, Cafe] | null>(() => {
+    if (!pairIds) return null;
+    const a = cafeMap.get(pairIds[0]);
+    const b = cafeMap.get(pairIds[1]);
+    return a && b ? [a, b] : null;
+  }, [pairIds, cafeMap]);
+
+  const hits = useMemo(() => searchCafes(cafes, query), [cafes, query]);
+  const reasonMap = useMemo(() => new Map((hits ?? []).map((h) => [h.cafe.id, h.reasons])), [hits]);
+
+  const eloRank = useMemo(() => {
+    const m = new Map<string, number>();
+    [...cafes].sort((a, b) => (b.elo_rating ?? 0) - (a.elo_rating ?? 0)).forEach((c, i) => m.set(c.id, i + 1));
+    return m;
+  }, [cafes]);
+
+  const visible = useMemo(() => {
+    const f = FILTERS.find((x) => x.label === filter) ?? FILTERS[0];
+    const base = hits ? hits.map((h) => h.cafe) : cafes;
+    const filtered = base.filter(f.test);
+    if (hits) return filtered; // relevance order while searching
+    return [...filtered].sort((a, b) => sortVal(b, sort) - sortVal(a, sort));
+  }, [cafes, hits, filter, sort]);
+
+  const nextPair = useCallback(() => {
+    const p = pickPair(cafes, pair);
+    if (p) setPairIds([p[0].id, p[1].id]);
+  }, [cafes, pair]);
+
+  const vote = async (w: Cafe, l: Cafe, dim: Dimension) => {
+    // optimistic Elo bump
+    setCafes((prev) =>
+      prev.map((c) =>
+        c.id === w.id ? { ...c, elo_rating: (c.elo_rating ?? 1500) + 16 } : c.id === l.id ? { ...c, elo_rating: (c.elo_rating ?? 1500) - 12 } : c,
+      ),
+    );
+    toast(`+16 Elo · ${w.name}`, { description: `beat ${l.name} on ${dim}`, duration: 1800 });
+    confetti({ particleCount: 40, spread: 55, startVelocity: 28, origin: { y: 0.45, x: 0.75 }, colors: ["#B85D3B", "#2F5D46", "#E6DDD0", "#1C1613"], scalar: 0.8 });
+    setTimeout(nextPair, 600);
+    if (!supabase) return;
+    const { error } = await supabase.rpc("record_battle", { p_winner_id: w.id, p_loser_id: l.id, p_dimension: dim });
+    if (error) toast.error("Vote didn't land — try again");
+  };
+
+  const openLog = (cafeId?: string) => {
+    setLogCafe(cafeId ?? null);
+    setLogHandle(handle.current);
+    setLogKey((k) => k + 1);
+    setLogOpen(true);
+  };
+
+  const submitLog = async (p: LogPayload) => {
+    if (!supabase) {
+      toast.error("Database not connected");
+      return false;
+    }
+    const row: Record<string, unknown> = { ...p };
+    if (userId.current) row.user_id = userId.current;
+    let { error } = await supabase.from("cup_logs").insert(row);
+    if (error && row.user_id) {
+      delete row.user_id;
+      ({ error } = await supabase.from("cup_logs").insert(row));
+    }
+    if (error) {
+      toast.error("Couldn't post that cup", { description: error.message });
+      return false;
+    }
+    handle.current = p.author_handle;
+    try {
+      localStorage.setItem("dialed_handle", p.author_handle);
+    } catch {}
+    setLogOpen(false);
+    const name = cafeMap.get(p.cafe_id)?.name ?? "the index";
+    toast.success(`Logged at ${name}`, { description: `${p.cup_score.toFixed(1)} cup · scores updating live` });
+    confetti({ particleCount: 90, spread: 80, origin: { y: 0.7 }, colors: ["#B85D3B", "#2F5D46", "#E6DDD0", "#FFFDF9"] });
+    return true;
+  };
+
+  const openNotes = async (c: Cafe) => {
+    setNotesCafe(c);
+    setNotes([]);
+    if (!supabase) return;
+    setNotesLoading(true);
+    const { data } = await supabase.from("cup_logs").select("*").eq("cafe_id", c.id).order("created_at", { ascending: false });
+    setNotes((data as CupLog[]) ?? []);
+    setNotesLoading(false);
+  };
+
+  const runPreset = (p: string) => {
+    setQuery(p);
+    setFilter("All");
+    setTimeout(() => gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  };
+
+  return (
+    <div>
+      <TopBar totalCups={totalCups} onLog={() => openLog()} />
+      <Ticker logs={logs} cafes={cafeMap} />
+
+      <main className="mx-auto max-w-6xl px-4 sm:px-6">
+        {/* HERO */}
+        <section className="grid gap-8 py-10 lg:grid-cols-[1.25fr_1fr] lg:items-center lg:gap-12 lg:py-16">
+          <div>
+            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-terra">Issue 01 · Toronto · Winter 2026</div>
+            <h1 className="mt-4 font-display text-[40px] font-semibold leading-[1.02] tracking-tight text-ink sm:text-6xl">
+              {HEADLINE.map((w, i) => (
+                <motion.span
+                  key={i}
+                  className="mr-[0.22em] inline-block"
+                  initial={{ opacity: 0, filter: "blur(10px)", y: 12 }}
+                  animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+                  transition={{ delay: 0.05 * i, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  {w}
+                </motion.span>
+              ))}
+              <motion.span
+                className="inline-block italic text-terra"
+                initial={{ opacity: 0, filter: "blur(10px)", y: 12 }}
+                animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+                transition={{ delay: 0.05 * HEADLINE.length + 0.15, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+              >
+                We don&apos;t.
+              </motion.span>
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+              A living index of Toronto&apos;s specialty coffee — scored on the cup, the room and the food, ranked head-to-head by people who actually drink it.
+            </p>
+
+            <div className="mt-7">
+              <div className="flex items-center gap-2 rounded-2xl border border-hair bg-paper px-4 py-3 shadow-[0_10px_30px_-22px_rgba(28,22,19,0.6)] focus-within:border-terra">
+                <Search size={18} className="shrink-0 text-muted" />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Describe your palate + vibe… “natural Ethiopian, quiet, good croissant”"
+                  className="w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-muted/70"
+                />
+                {query && (
+                  <button onClick={() => setQuery("")} aria-label="Clear" className="rounded-full p-1 text-muted hover:bg-cream hover:text-ink">
+                    <X size={16} />
+                  </button>
+                )}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {PRESETS.map((p) => (
+                  <button
+                    key={p}
+                    onClick={() => runPreset(p)}
+                    className={`rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition hover:-translate-y-0.5 ${
+                      query === p ? "border-terra bg-terra text-paper" : "border-hair bg-paper text-ink hover:border-terra/60"
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <Battle pair={pair} onVote={vote} onShuffle={nextPair} />
+        </section>
+
+        {/* FILTER + SORT */}
+        <div ref={gridRef} className="sticky top-[61px] z-20 -mx-4 scroll-mt-16 border-y border-hair bg-cream/90 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1">
+              {FILTERS.map((f) => (
+                <button
+                  key={f.label}
+                  onClick={() => setFilter(f.label)}
+                  className={`shrink-0 rounded-full border px-3 py-1.5 text-[13px] font-medium transition ${
+                    filter === f.label ? "border-ink bg-ink text-cream" : "border-hair bg-paper text-ink hover:border-ink/40"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              <ArrowDownWideNarrow size={15} className="text-muted" />
+              <div className="flex rounded-full border border-hair bg-paper p-0.5">
+                {SORTS.map((s) => (
+                  <button
+                    key={s.key}
+                    onClick={() => {
+                      setSort(s.key);
+                      setQuery("");
+                    }}
+                    className={`rounded-full px-3 py-1 text-[12px] font-semibold transition ${
+                      sort === s.key && !query ? "bg-terra text-paper" : "text-muted hover:text-ink"
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-baseline justify-between pb-2 pt-6">
+          <h2 className="font-display text-2xl font-semibold text-ink">
+            {query ? <>Matches for <span className="italic text-terra">“{query}”</span></> : "The Index"}
+          </h2>
+          <span className="font-mono text-xs text-muted">{visible.length} cafés</span>
+        </div>
+
+        <section className="grid gap-5 pb-24 md:grid-cols-2">
+          {loading &&
+            Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-[420px] animate-pulse rounded-3xl border border-hair bg-paper" />)}
+          {!loading && !supabase && (
+            <p className="col-span-full rounded-3xl border border-dashed border-hair p-10 text-center text-muted">
+              Database not connected. Set NEXT_PUBLIC_SUPABASE_URL and a publishable key.
+            </p>
+          )}
+          {!loading && supabase && visible.length === 0 && (
+            <p className="col-span-full py-16 text-center font-display text-xl italic text-muted">
+              Nothing matched that pour. Try a preset above.
+            </p>
+          )}
+          <AnimatePresence mode="popLayout">
+            {visible.map((c) => (
+              <CafeCard
+                key={c.id}
+                cafe={c}
+                rank={eloRank.get(c.id) ?? 0}
+                reasons={reasonMap.get(c.id)}
+                onLog={() => openLog(c.id)}
+                onNotes={() => openNotes(c)}
+              />
+            ))}
+          </AnimatePresence>
+        </section>
+      </main>
+
+      <footer className="border-t border-hair py-8 text-center text-xs text-muted">
+        <span className="font-display italic">DIALED</span> · built live at Supabase Builder Day Toronto · Realtime on Postgres
+      </footer>
+
+      <Drawer open={logOpen} onClose={() => setLogOpen(false)} title="Log a Cup" kicker="15-second tasting note">
+        <LogForm key={logKey} cafes={cafes} initialCafeId={logCafe} initialHandle={logHandle} onSubmit={submitLog} />
+      </Drawer>
+      <Drawer open={!!notesCafe} onClose={() => setNotesCafe(null)} title={notesCafe?.name ?? ""} kicker={`Tasting notes · ${notesCafe?.neighborhood ?? ""}`}>
+        <Notes logs={notes} loading={notesLoading} />
+      </Drawer>
+    </div>
+  );
+}
