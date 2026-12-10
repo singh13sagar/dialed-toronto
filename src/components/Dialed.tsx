@@ -505,7 +505,7 @@ export default function Dialed() {
                   />
                 );
               })()}
-              <p className="mt-3 text-center text-xs text-muted">Tap a pin to preview · green pins are 9.0+ cups</p>
+              <p className="mt-3 text-center text-xs text-muted">Tap a pin to preview · blue pins are 9.0+ cups</p>
             </div>
           </section>
         )}

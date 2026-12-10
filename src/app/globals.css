@@ -157,7 +157,7 @@ html, body { overflow-x: clip; }
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 70%, transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 70%, transparent);
 }
-.warm-tiles { filter: sepia(0.35) saturate(0.8) brightness(1.03); }
+.warm-tiles { filter: grayscale(1) contrast(1.05) brightness(1.02); }
 .pin .pin-name { display: none; }
 .pin:hover .pin-name, .pin-sel .pin-name, .pin-elite.pin-top .pin-name { display: inline; }
 .pin:hover, .pin-sel { z-index: 1000; }
