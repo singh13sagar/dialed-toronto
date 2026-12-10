@@ -119,7 +119,7 @@ export function AddSpot({ onSubmit }: { onSubmit: (s: NewSpot) => Promise<boolea
       <button
         type="submit"
         disabled={busy || !name.trim()}
-        className="flex w-full items-center justify-center gap-2 rounded-full bg-terra py-3.5 text-base font-semibold text-paper transition hover:bg-terra-dark disabled:opacity-50"
+        className="flex w-full items-center justify-center gap-2 rounded-full riso-btn bg-terra py-3.5 text-base font-semibold text-ink transition hover:bg-terra-dark disabled:opacity-50"
       >
         {busy && <Loader2 size={18} className="animate-spin" />} Add to the Index
       </button>

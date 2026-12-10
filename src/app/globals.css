@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --c-cream: #FAF7F2;
-  --c-paper: #FFFDF9;
-  --c-hair: #E6DDD0;
-  --c-ink: #1C1613;
-  --c-muted: #6E6157;
-  --c-terra: #B85D3B;
-  --c-terra-dark: #9E4B2D;
-  --c-matcha: #2F5D46;
-  --c-blob-a: #F1D3C0;
-  --c-blob-b: #D7E3D6;
-  --c-blob-c: #EFE2CC;
-  --c-shine: #F3C9A8;
+  --c-cream: #F7F4EC;
+  --c-paper: #FFFFFF;
+  --c-hair: #111111;
+  --c-ink: #111111;
+  --c-muted: #55524C;
+  --c-terra: #FF48B0;
+  --c-terra-dark: #E63597;
+  --c-matcha: #0078BF;
+  --c-blob-a: #FFC2E4;
+  --c-blob-b: #BFDDF2;
+  --c-blob-c: #FFF3A3;
+  --c-shine: #FFE800;
 }
 
 @theme inline {
@@ -57,9 +57,9 @@ body::before {
 .marquee:hover { animation-play-state: paused; }
 
 @keyframes livepulse {
-  0% { box-shadow: 0 0 0 0 rgba(47, 93, 70, 0.55); }
-  70% { box-shadow: 0 0 0 7px rgba(47, 93, 70, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(47, 93, 70, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(0, 120, 191, 0.55); }
+  70% { box-shadow: 0 0 0 7px rgba(0, 120, 191, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 120, 191, 0); }
 }
 .live-dot { animation: livepulse 1.8s infinite; }
 
@@ -190,3 +190,13 @@ body::before {
   .spark { display: none; }
   .magnet { transition: none; transform: none !important; }
 }
+
+/* ---------- riso zine ---------- */
+:root { --c-yellow: #FFE800; }
+.riso-text { text-shadow: 2px 2px 0 rgba(255, 72, 176, 0.45), -1.5px -1px 0 rgba(0, 120, 191, 0.3); }
+.riso-shadow { box-shadow: 5px 5px 0 var(--c-ink); }
+.riso-btn { border: 2px solid var(--c-ink); box-shadow: 3px 3px 0 var(--c-ink); transition: transform .12s ease, box-shadow .12s ease; }
+.riso-btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--c-ink); }
+.riso-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--c-ink); }
+.shiny { background: linear-gradient(110deg, var(--c-terra) 35%, var(--c-matcha) 50%, var(--c-terra) 65%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; }
+.blob { opacity: 0.45; }

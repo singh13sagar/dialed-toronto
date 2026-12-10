@@ -5,7 +5,7 @@ import { useRef } from "react";
 export function Spotlight({
   children,
   className = "",
-  color = "rgba(184, 93, 59, 0.12)",
+  color = "rgba(255, 72, 176, 0.12)",
 }: {
   children: React.ReactNode;
   className?: string;
@@ -67,7 +67,7 @@ export function Magnet({ children, strength = 4 }: { children: React.ReactNode; 
 }
 
 /** Spark burst at the click point (React Bits ClickSpark-style). */
-export function ClickSpark({ children, color = "#B85D3B", className = "" }: { children: React.ReactNode; color?: string; className?: string }) {
+export function ClickSpark({ children, color = "#FF48B0", className = "" }: { children: React.ReactNode; color?: string; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const onClick = (e: React.MouseEvent) => {
     const host = ref.current;

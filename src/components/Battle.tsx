@@ -37,7 +37,7 @@ export function Battle({
   };
 
   return (
-    <Spotlight color="rgba(47, 93, 70, 0.10)" className="overflow-hidden rounded-[28px] border border-hair/80 bg-paper/85 p-5 shadow-[0_30px_80px_-40px_rgba(28,22,19,0.5)] backdrop-blur-xl sm:p-6">
+    <Spotlight color="rgba(0, 120, 191, 0.10)" className="overflow-hidden rounded-[28px] border border-hair/80 bg-paper/85 p-5 riso-shadow backdrop-blur-xl sm:p-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Swords size={16} className="text-terra" />
@@ -102,7 +102,7 @@ export function Battle({
                       <div className="font-mono text-[10px] uppercase text-muted">{dim}</div>
                       <div className={`font-mono text-xl font-semibold ${scoreColor(score)}`}>{fmt(score)}</div>
                     </div>
-                    <span className="rounded-full bg-terra px-2.5 py-1 text-[11px] font-semibold text-paper opacity-0 transition group-hover:opacity-100">
+                    <span className="rounded-full riso-btn bg-terra px-2.5 py-1 text-[11px] font-semibold text-ink opacity-0 transition group-hover:opacity-100">
                       Pick
                     </span>
                   </div>

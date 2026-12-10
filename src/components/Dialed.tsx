@@ -238,7 +238,7 @@ export default function Dialed() {
       ),
     );
     toast(`+16 Elo · ${w.name}`, { description: `beat ${l.name} on ${dim}`, duration: 1800 });
-    confetti({ particleCount: 40, spread: 55, startVelocity: 28, origin: { y: 0.45, x: 0.75 }, colors: ["#B85D3B", "#2F5D46", "#E6DDD0", "#1C1613"], scalar: 0.8 });
+    confetti({ particleCount: 40, spread: 55, startVelocity: 28, origin: { y: 0.45, x: 0.75 }, colors: ["#FF48B0", "#0078BF", "#FFE800", "#111111"], scalar: 0.8 });
     setTimeout(nextPair, 600);
     if (!supabase) return;
     const { error } = await supabase.rpc("record_battle", { p_winner_id: w.id, p_loser_id: l.id, p_dimension: dim });
@@ -279,7 +279,7 @@ export default function Dialed() {
     setLogOpen(false);
     const name = cafeMap.get(p.cafe_id)?.name ?? "the index";
     toast.success(`Logged at ${name}`, { description: `${p.cup_score.toFixed(1)} cup · scores updating live` });
-    confetti({ particleCount: 90, spread: 80, origin: { y: 0.7 }, colors: ["#B85D3B", "#2F5D46", "#E6DDD0", "#FFFDF9"] });
+    confetti({ particleCount: 90, spread: 80, origin: { y: 0.7 }, colors: ["#FF48B0", "#0078BF", "#FFE800", "#111111"] });
     return true;
   };
 
@@ -315,7 +315,7 @@ export default function Dialed() {
     setCafes((prev) => (prev.some((x) => x.id === created.id) ? prev : [...prev, created]));
     setAddOpen(false);
     toast.success(`${created.name} is on the map`, { description: "Live for everyone now" });
-    confetti({ particleCount: 70, spread: 70, origin: { y: 0.7 }, colors: ["#B85D3B", "#2F5D46", "#E6DDD0"] });
+    confetti({ particleCount: 70, spread: 70, origin: { y: 0.7 }, colors: ["#FF48B0", "#0078BF", "#FFE800"] });
     return true;
   };
 
@@ -349,7 +349,7 @@ export default function Dialed() {
               <span className="live-dot h-1.5 w-1.5 rounded-full bg-matcha" />
               {online} tasting live · {totalCups} cups logged
             </div>
-            <h1 className="mt-4 font-display text-[40px] font-medium leading-[1.02] tracking-tight text-ink sm:text-6xl">
+            <h1 className="mt-4 riso-text font-display text-[40px] font-bold leading-[1.02] tracking-tight text-ink sm:text-6xl">
               {HEADLINE.map((w, i) => (
                 <motion.span
                   key={i}
@@ -379,7 +379,7 @@ export default function Dialed() {
           <Battle pair={pair} onVote={vote} onShuffle={nextPair} />
         </section>
         <section className="mx-auto max-w-3xl pb-8 lg:-mt-4">
-          <div className="flex items-center gap-2 rounded-full border border-hair bg-paper/80 px-5 py-3.5 backdrop-blur shadow-[0_10px_30px_-22px_rgba(28,22,19,0.6)] focus-within:border-terra">
+          <div className="flex items-center gap-2 rounded-full border border-hair bg-paper/80 px-5 py-3.5 backdrop-blur riso-shadow focus-within:border-terra">
             <Search size={18} className="shrink-0 text-muted" />
             <input
               value={query}
@@ -399,7 +399,7 @@ export default function Dialed() {
                 key={p}
                 onClick={() => runPreset(p)}
                 className={`rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition hover:-translate-y-0.5 ${
-                  query === p ? "border-terra bg-terra text-paper" : "border-hair bg-paper text-ink hover:border-terra/60"
+                  query === p ? "border-terra riso-btn bg-terra text-ink" : "border-hair bg-paper text-ink hover:border-terra/60"
                 }`}
               >
                 {p}
@@ -452,7 +452,7 @@ export default function Dialed() {
                       setQuery("");
                     }}
                     className={`rounded-full px-3 py-1 text-[12px] font-semibold transition ${
-                      sort === s.key && !query ? "bg-terra text-paper" : "text-muted hover:text-ink"
+                      sort === s.key && !query ? "riso-btn bg-terra text-ink" : "text-muted hover:text-ink"
                     }`}
                   >
                     {s.label}
@@ -469,7 +469,7 @@ export default function Dialed() {
           </h2>
           <div className="flex items-center gap-3">
             <span className="font-mono text-xs text-muted">{visible.length} cafés</span>
-            <button onClick={() => setAddOpen(true)} className="rounded-full border border-dashed border-terra/50 px-3 py-1 text-xs font-semibold text-terra transition hover:bg-terra hover:text-paper">
+            <button onClick={() => setAddOpen(true)} className="rounded-full border border-dashed border-terra/50 px-3 py-1 text-xs font-semibold text-terra transition hover:riso-btn bg-terra hover:text-ink">
               + Add a missing spot
             </button>
           </div>
@@ -477,7 +477,7 @@ export default function Dialed() {
 
         {view === "map" && (
           <section className="grid gap-5 pb-8 lg:grid-cols-[1.4fr_1fr]">
-            <div className="relative h-[58vh] min-h-[380px] overflow-hidden rounded-[28px] border border-hair shadow-[0_30px_60px_-40px_rgba(28,22,19,0.5)] lg:h-[640px]">
+            <div className="relative h-[58vh] min-h-[380px] overflow-hidden rounded-[28px] border border-hair riso-shadow lg:h-[640px]">
               <CafeMap cafes={visible} selectedId={mapSel} userLoc={userLoc} onSelect={setMapSel} />
             </div>
             <div>

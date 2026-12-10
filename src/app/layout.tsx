@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description: "Beli + Letterboxd for Toronto specialty coffee. Rank cafés head-to-head, log your cup, watch the index move live.",
 };
 
-export const viewport: Viewport = { themeColor: "#FAF7F2" };
+export const viewport: Viewport = { themeColor: "#F7F4EC" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -23,8 +23,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           position="bottom-center"
           toastOptions={{
             style: {
-              background: "#1C1613",
-              color: "#FAF7F2",
+              background: "#111111",
+              color: "#F7F4EC",
               border: "none",
               borderRadius: "999px",
               fontFamily: "var(--font-jakarta)",
