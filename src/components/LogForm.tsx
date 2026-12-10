@@ -52,11 +52,13 @@ export function LogForm({
   initialCafeId,
   initialHandle,
   onSubmit,
+  onAddCafe,
 }: {
   cafes: Cafe[];
   initialCafeId: string | null;
   initialHandle: string;
   onSubmit: (p: LogPayload) => Promise<boolean>;
+  onAddCafe?: (name: string, neighborhood: string) => Promise<string | null>;
 }) {
   const [cafeId, setCafeId] = useState(initialCafeId ?? "");
   const [handle, setHandle] = useState(initialHandle);
@@ -100,7 +102,7 @@ export function LogForm({
       <div>
         <span className={label}>Café</span>
         <div className="mt-2">
-          <CafePicker cafes={cafes} value={cafeId} onChange={setCafeId} />
+          <CafePicker cafes={cafes} value={cafeId} onChange={setCafeId} onCreate={onAddCafe} />
         </div>
       </div>
 

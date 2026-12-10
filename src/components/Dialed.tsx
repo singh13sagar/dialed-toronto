@@ -293,10 +293,10 @@ export default function Dialed() {
     return true;
   };
 
-  const addSpot = async (n: NewSpot) => {
+  const insertCafe = async (n: NewSpot): Promise<Cafe | null> => {
     if (!supabase) {
       toast.error("Database not connected");
-      return false;
+      return null;
     }
     const [la, ln] = HOODS[n.neighborhood] ?? DOWNTOWN;
     const lat = la + (Math.random() - 0.5) * 0.006;
@@ -319,10 +319,23 @@ export default function Dialed() {
     }
     if (res.error) {
       toast.error("Couldn't add that spot", { description: res.error.message });
-      return false;
+      return null;
     }
     const created = res.data as Cafe;
     setCafes((prev) => (prev.some((x) => x.id === created.id) ? prev : [...prev, created]));
+    return created;
+  };
+
+  // quick-add from the Log a Cup picker: returns the new café id so the form can select it
+  const quickAddCafe = async (name: string, neighborhood: string) => {
+    const created = await insertCafe({ name, neighborhood, roast_profile: "Medium / Balanced", food_tier: "Coffee First", vibe_tags: [], brew_methods: ["Espresso"], signature_order: "" });
+    if (created) toast.success(`${created.name} added`, { description: "Now log the first cup" });
+    return created?.id ?? null;
+  };
+
+  const addSpot = async (n: NewSpot) => {
+    const created = await insertCafe(n);
+    if (!created) return false;
     setAddOpen(false);
     toast.success(`${created.name} is on the map`, { description: "Live for everyone now" });
     confetti({ particleCount: 70, spread: 70, origin: { y: 0.7 }, colors: ["#FF48B0", "#0078BF", "#FFE800"] });
@@ -559,7 +572,7 @@ export default function Dialed() {
       </footer>
 
       <Drawer open={logOpen} onClose={() => setLogOpen(false)} title="Log a Cup" kicker="15-second tasting note">
-        <LogForm key={logKey} cafes={cafes} initialCafeId={logCafe} initialHandle={logHandle} onSubmit={submitLog} />
+        <LogForm key={logKey} cafes={cafes} initialCafeId={logCafe} initialHandle={logHandle} onSubmit={submitLog} onAddCafe={quickAddCafe} />
       </Drawer>
       <Drawer open={addOpen} onClose={() => setAddOpen(false)} title="Add a Missing Spot" kicker="Know a place we don't?">
         <AddSpot onSubmit={addSpot} />
