@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useSpring, useReducedMotion } from "motion/react";
 import { Swords, Shuffle } from "lucide-react";
 import type { Cafe, Dimension } from "@/lib/types";
 import { fmt, scoreColor } from "./ui";
-import { Spotlight } from "./fx";
+import { Spotlight, ClickSpark } from "./fx";
 
 const DIMS: { key: Dimension; label: string }[] = [
   { key: "cup", label: "Better Cup" },
@@ -59,7 +59,8 @@ export function Battle({
         ))}
       </div>
 
-      <div className="relative mt-4 grid grid-cols-2 gap-3">
+      <ClickSpark className="mt-4">
+      <div className="relative grid grid-cols-2 gap-3">
         {pair ? (
           <AnimatePresence mode="popLayout" initial={false}>
             {pair.map((c, i) => {
@@ -68,7 +69,7 @@ export function Battle({
               const lost = picked && picked !== c.id;
               const score = dim === "cup" ? c.cup_score : dim === "vibe" ? c.vibe_score : c.food_score;
               return (
-                <motion.button
+                <TiltButton
                   key={c.id + i}
                   layout
                   initial={{ opacity: 0, y: 14, rotate: i ? 1.5 : -1.5 }}
@@ -109,7 +110,7 @@ export function Battle({
                       +16 ELO
                     </motion.span>
                   )}
-                </motion.button>
+                </TiltButton>
               );
             })}
           </AnimatePresence>
@@ -123,7 +124,35 @@ export function Battle({
           vs
         </div>
       </div>
+      </ClickSpark>
       <p className="mt-3 text-center text-[11px] text-muted">One tap = one vote. Rankings update live for everyone.</p>
     </Spotlight>
+  );
+}
+
+/** Pointer-follow 3D tilt (React Bits TiltedCard-style), subtle. */
+function TiltButton(props: React.ComponentProps<typeof motion.button>) {
+  const reduce = useReducedMotion();
+  const rx = useMotionValue(0);
+  const ry = useMotionValue(0);
+  const srx = useSpring(rx, { stiffness: 220, damping: 18 });
+  const sry = useSpring(ry, { stiffness: 220, damping: 18 });
+  return (
+    <motion.button
+      {...props}
+      style={{ ...(props.style ?? {}), rotateX: srx, rotateY: sry, transformPerspective: 700 }}
+      onMouseMove={(e) => {
+        if (reduce) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        ry.set(px * 12);
+        rx.set(-py * 12);
+      }}
+      onMouseLeave={() => {
+        rx.set(0);
+        ry.set(0);
+      }}
+    />
   );
 }

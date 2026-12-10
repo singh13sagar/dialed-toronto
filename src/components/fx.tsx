@@ -41,3 +41,55 @@ export function WarmAurora() {
 export function Shiny({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <span className={`shiny ${className}`}>{children}</span>;
 }
+
+/** Magnetic pull toward the cursor (React Bits Magnet-style). */
+export function Magnet({ children, strength = 4 }: { children: React.ReactNode; strength?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  return (
+    <span
+      ref={ref}
+      className="magnet inline-flex"
+      onMouseMove={(e) => {
+        const el = ref.current;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - (r.left + r.width / 2)) / strength;
+        const y = (e.clientY - (r.top + r.height / 2)) / strength;
+        el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      }}
+      onMouseLeave={() => {
+        if (ref.current) ref.current.style.transform = "translate3d(0,0,0)";
+      }}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** Spark burst at the click point (React Bits ClickSpark-style). */
+export function ClickSpark({ children, color = "#B85D3B", className = "" }: { children: React.ReactNode; color?: string; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const onClick = (e: React.MouseEvent) => {
+    const host = ref.current;
+    if (!host) return;
+    const r = host.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    const n = 8;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement("span");
+      s.className = "spark";
+      s.style.left = `${x}px`;
+      s.style.top = `${y}px`;
+      s.style.background = color;
+      s.style.setProperty("--a", `${(360 / n) * i}deg`);
+      host.appendChild(s);
+      setTimeout(() => s.remove(), 550);
+    }
+  };
+  return (
+    <div ref={ref} onClickCapture={onClick} className={`relative ${className}`}>
+      {children}
+    </div>
+  );
+}

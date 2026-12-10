@@ -148,3 +148,30 @@ html, body { overflow-x: clip; }
 .pin:hover, .pin-sel { z-index: 1000; }
 .pin { padding: 3px; }
 .pin:hover, .pin-sel { padding-right: 9px; }
+
+/* Noise paper grain (replaces dot grain) */
+body::before {
+  opacity: 0.07 !important;
+  background-size: 160px 160px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") !important;
+}
+
+.magnet { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); will-change: transform; }
+
+.spark {
+  position: absolute;
+  width: 3px; height: 12px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 20;
+  transform-origin: center;
+  animation: spark 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes spark {
+  from { transform: translate(-50%, -50%) rotate(var(--a)) translateY(-6px) scaleY(1); opacity: 1; }
+  to { transform: translate(-50%, -50%) rotate(var(--a)) translateY(-34px) scaleY(0.2); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spark { display: none; }
+  .magnet { transition: none; transform: none !important; }
+}

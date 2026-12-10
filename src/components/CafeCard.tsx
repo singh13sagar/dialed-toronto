@@ -10,7 +10,7 @@ function Metric({ label, value }: { label: string; value: number | null }) {
   return (
     <div className={`flex-1 rounded-xl border px-3 py-2 transition-colors duration-700 ${flash ? "border-matcha bg-matcha/10" : "border-hair bg-cream"}`}>
       <div className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted">{label}</div>
-      <div className={`font-mono text-2xl font-semibold leading-tight ${scoreColor(value)}`}>{fmt(value)}</div>
+      <div className={`font-mono text-2xl font-semibold leading-tight ${scoreColor(value)}`}>{value == null ? fmt(value) : <CountUp value={Number(value)} decimals={1} />}</div>
     </div>
   );
 }
