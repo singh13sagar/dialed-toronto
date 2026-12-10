@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { Cafe, CupLog } from "@/lib/types";
 import { CountUp, fmt, scoreColor } from "./ui";
 
-export function TopBar({ totalCups, online, myCount, onMine, onLog }: { totalCups: number; online: number; myCount: number; onMine: () => void; onLog: () => void }) {
+export function TopBar({ online, myCount, onMine, onLog }: { totalCups: number; online: number; myCount: number; onMine: () => void; onLog: () => void }) {
   return (
     <header className="sticky top-0 z-30 border-b border-hair bg-cream/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
