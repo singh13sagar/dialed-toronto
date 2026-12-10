@@ -1,16 +1,16 @@
 "use client";
-import { Coffee, Plus } from "lucide-react";
+import { Coffee, Plus, Trophy } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Cafe, CupLog } from "@/lib/types";
 import { CountUp, fmt, scoreColor } from "./ui";
 
-export function TopBar({ totalCups, online, onLog }: { totalCups: number; online: number; onLog: () => void }) {
+export function TopBar({ totalCups, online, myCount, onMine, onLog }: { totalCups: number; online: number; myCount: number; onMine: () => void; onLog: () => void }) {
   return (
     <header className="sticky top-0 z-30 border-b border-hair bg-cream/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-cream">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <div className="hidden h-9 w-9 items-center justify-center rounded-full bg-ink text-cream sm:flex">
             <Coffee size={17} strokeWidth={2.2} />
           </div>
           <div className="leading-none">
@@ -31,13 +31,24 @@ export function TopBar({ totalCups, online, onLog }: { totalCups: number; online
             </span>
           </div>
         </div>
+        <div className="flex items-center gap-2">
+        <button
+          onClick={onMine}
+          className="flex items-center gap-1.5 rounded-full border border-hair bg-paper px-3 py-2 text-sm font-semibold text-ink transition hover:border-ink"
+        >
+          <Trophy size={15} className="text-terra" />
+          <span className="hidden sm:inline">My List</span>
+          <span className="font-mono text-xs text-muted">({myCount})</span>
+        </button>
         <button
           onClick={onLog}
           className="group flex items-center gap-1.5 rounded-full bg-terra px-4 py-2 text-sm font-semibold text-paper shadow-[0_6px_18px_-8px_rgba(184,93,59,0.8)] transition hover:-translate-y-0.5 hover:bg-terra-dark active:translate-y-0"
         >
           <Plus size={16} className="transition group-hover:rotate-90" />
-          Log a Cup
+          <span className="hidden sm:inline">Log a Cup</span>
+          <span className="sm:hidden">Log</span>
         </button>
+        </div>
       </div>
     </header>
   );

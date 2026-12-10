@@ -15,6 +15,7 @@ import { Drawer } from "./Drawer";
 import { LogForm, randomHandle, type LogPayload } from "./LogForm";
 import { Notes } from "./Notes";
 import { WarmAurora, Shiny } from "./fx";
+import { MyList, loadMine, saveMine, rankMine, EMPTY_MINE, type Mine } from "./MyList";
 
 const CafeMap = dynamic(() => import("./CafeMap"), {
   ssr: false,
@@ -80,6 +81,8 @@ export default function Dialed() {
   const [notesCafe, setNotesCafe] = useState<Cafe | null>(null);
   const [notes, setNotes] = useState<CupLog[]>([]);
   const [notesLoading, setNotesLoading] = useState(false);
+  const [mine, setMine] = useState<Mine>(EMPTY_MINE);
+  const [mineOpen, setMineOpen] = useState(false);
   const [view, setView] = useState<"list" | "map">("list");
   const [mapSel, setMapSel] = useState<string | null>(null);
   const [userLoc, setUserLoc] = useState<[number, number] | null>(null);
@@ -95,6 +98,7 @@ export default function Dialed() {
     try {
       localStorage.setItem("dialed_handle", handle.current);
     } catch {}
+    setTimeout(() => setMine(loadMine()), 0);
     const sb = supabase;
     if (!sb) {
       setTimeout(() => setLoading(false), 0);
@@ -215,7 +219,16 @@ export default function Dialed() {
     if (p) setPairIds([p[0].id, p[1].id]);
   }, [cafes, pair]);
 
+  const updateMine = (fn: (m: Mine) => Mine) =>
+    setMine((m) => {
+      const next = fn(m);
+      saveMine(next);
+      return next;
+    });
+  const myRows = useMemo(() => rankMine(mine, cafeMap), [mine, cafeMap]);
+
   const vote = async (w: Cafe, l: Cafe, dim: Dimension) => {
+    updateMine((m) => ({ ...m, w: { ...m.w, [w.id]: (m.w[w.id] ?? 0) + 1 }, l: { ...m.l, [l.id]: (m.l[l.id] ?? 0) + 1 } }));
     // optimistic Elo bump
     setCafes((prev) =>
       prev.map((c) =>
@@ -253,6 +266,10 @@ export default function Dialed() {
       toast.error("Couldn't post that cup", { description: error.message });
       return false;
     }
+    updateMine((m) => {
+      const prev = m.logs[p.cafe_id] ?? { cup: 0, n: 0 };
+      return { ...m, logs: { ...m.logs, [p.cafe_id]: { cup: prev.cup + p.cup_score, n: prev.n + 1 } } };
+    });
     handle.current = p.author_handle;
     try {
       localStorage.setItem("dialed_handle", p.author_handle);
@@ -282,7 +299,7 @@ export default function Dialed() {
 
   return (
     <div>
-      <TopBar totalCups={totalCups} online={online} onLog={() => openLog()} />
+      <TopBar totalCups={totalCups} online={online} myCount={myRows.length} onMine={() => setMineOpen(true)} onLog={() => openLog()} />
       <Ticker logs={logs} cafes={cafeMap} />
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -471,6 +488,9 @@ export default function Dialed() {
 
       <Drawer open={logOpen} onClose={() => setLogOpen(false)} title="Log a Cup" kicker="15-second tasting note">
         <LogForm key={logKey} cafes={cafes} initialCafeId={logCafe} initialHandle={logHandle} onSubmit={submitLog} />
+      </Drawer>
+      <Drawer open={mineOpen} onClose={() => setMineOpen(false)} title="My Ranked List" kicker="Your Toronto, Beli-style">
+        <MyList rows={myRows} />
       </Drawer>
       <Drawer open={!!notesCafe} onClose={() => setNotesCafe(null)} title={notesCafe?.name ?? ""} kicker={`Tasting notes · ${notesCafe?.neighborhood ?? ""}`}>
         <Notes logs={notes} loading={notesLoading} />
