@@ -487,14 +487,14 @@ export default function Dialed() {
             </p>
             <ol className="mt-3.5 flex w-full max-w-xl items-stretch justify-center gap-2">
               {[
-                { n: "01", icon: <Swords size={16} />, t: "Battle", d: "Pick the better café" },
-                { n: "02", icon: <PenLine size={16} />, t: "Log", d: "Rate your cup in 15s" },
-                { n: "03", icon: <Compass size={16} />, t: "Discover", d: "Find your next spot" },
+                { n: "01", icon: <Swords size={16} />, t: "Battle", d: "pick one" },
+                { n: "02", icon: <PenLine size={16} />, t: "Log", d: "15 sec" },
+                { n: "03", icon: <Compass size={16} />, t: "Discover", d: "your next spot" },
               ].map((st) => (
                 <li key={st.n} className="flex flex-1 items-center justify-center gap-1.5 rounded-full border-2 border-ink bg-paper px-2 py-1.5">
                   <span className="text-terra">{st.icon}</span>
                   <span className="font-display text-sm font-bold text-ink sm:text-base">{st.t}</span>
-                  <span className="hidden text-xs text-muted md:inline">· {st.d}</span>
+                  <span className="hidden whitespace-nowrap text-xs text-muted lg:inline">{st.d}</span>
                 </li>
               ))}
             </ol>
