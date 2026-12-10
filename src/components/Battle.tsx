@@ -61,7 +61,10 @@ export function Battle({
         </motion.p>
       </AnimatePresence>
 
-      <ClickSpark className="mt-4">
+      <div className="mt-3 flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-widest text-terra">
+        <span className="h-px flex-1 bg-hair" /> Tap one to vote <span className="h-px flex-1 bg-hair" />
+      </div>
+      <ClickSpark className="mt-3">
       <div className="relative grid grid-cols-2 gap-3">
         {pair ? (
           <AnimatePresence mode="popLayout" initial={false}>
@@ -127,7 +130,7 @@ export function Battle({
         </div>
       </div>
       </ClickSpark>
-      <p className="mt-3 text-center text-[11px] text-muted">One tap = one vote. Rankings update live for everyone.</p>
+      <p className="mt-3 text-center text-[11px] text-muted">Rankings update live for everyone.</p>
     </Spotlight>
   );
 }

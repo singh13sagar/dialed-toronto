@@ -345,7 +345,10 @@ export default function Dialed() {
         <section className="relative isolate grid gap-8 py-10 lg:grid-cols-[1.25fr_1fr] lg:items-center lg:gap-12 lg:py-14">
           <WarmAurora />
           <div>
-            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-terra">Issue 01 · Toronto · Winter 2026</div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-matcha/25 bg-paper/70 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-matcha backdrop-blur">
+              <span className="live-dot h-1.5 w-1.5 rounded-full bg-matcha" />
+              {online} tasting live · {totalCups} cups logged
+            </div>
             <h1 className="mt-4 font-display text-[40px] font-medium leading-[1.02] tracking-tight text-ink sm:text-6xl">
               {HEADLINE.map((w, i) => (
                 <motion.span
@@ -368,7 +371,7 @@ export default function Dialed() {
               </motion.span>
             </h1>
             <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted sm:text-lg">
-              Toronto specialty coffee, ranked head-to-head on the cup, the room and the food.
+              Toronto&apos;s best specialty coffee, ranked by the people who drink it, on Cup, Vibe and Food.
             </p>
 
           </div>
