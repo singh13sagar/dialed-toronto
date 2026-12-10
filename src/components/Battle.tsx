@@ -102,7 +102,7 @@ export function Battle({
                       <div className="font-mono text-[10px] uppercase text-muted">{dim}</div>
                       <div className={`font-mono text-xl font-semibold ${scoreColor(score)}`}>{fmt(score)}</div>
                     </div>
-                    <span className="rounded-full riso-btn bg-terra px-2.5 py-1 text-[11px] font-semibold text-ink opacity-0 transition group-hover:opacity-100">
+                    <span className="rounded-full bg-terra px-2.5 py-1 text-[11px] font-semibold text-ink opacity-0 transition group-hover:opacity-100">
                       Pick
                     </span>
                   </div>

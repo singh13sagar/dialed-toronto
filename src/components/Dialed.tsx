@@ -399,7 +399,7 @@ export default function Dialed() {
                 key={p}
                 onClick={() => runPreset(p)}
                 className={`rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition hover:-translate-y-0.5 ${
-                  query === p ? "border-terra riso-btn bg-terra text-ink" : "border-hair bg-paper text-ink hover:border-terra/60"
+                  query === p ? "border-ink bg-terra text-ink" : "border-hair bg-paper text-ink hover:border-terra/60"
                 }`}
               >
                 {p}
@@ -452,7 +452,7 @@ export default function Dialed() {
                       setQuery("");
                     }}
                     className={`rounded-full px-3 py-1 text-[12px] font-semibold transition ${
-                      sort === s.key && !query ? "riso-btn bg-terra text-ink" : "text-muted hover:text-ink"
+                      sort === s.key && !query ? "bg-ink text-cream" : "text-muted hover:text-ink"
                     }`}
                   >
                     {s.label}
@@ -469,7 +469,7 @@ export default function Dialed() {
           </h2>
           <div className="flex items-center gap-3">
             <span className="font-mono text-xs text-muted">{visible.length} cafés</span>
-            <button onClick={() => setAddOpen(true)} className="rounded-full border border-dashed border-terra/50 px-3 py-1 text-xs font-semibold text-terra transition hover:riso-btn bg-terra hover:text-ink">
+            <button onClick={() => setAddOpen(true)} className="riso-btn rounded-full bg-[var(--c-yellow)] px-3 py-1 text-xs font-bold text-ink">
               + Add a missing spot
             </button>
           </div>

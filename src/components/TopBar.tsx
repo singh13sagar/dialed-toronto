@@ -42,7 +42,7 @@ export function TopBar({ totalCups, online, myCount, onMine, onLog }: { totalCup
         </button>
         <button
           onClick={onLog}
-          className="group flex items-center gap-1.5 rounded-full riso-btn bg-terra px-4 py-2 text-sm font-semibold text-ink riso-shadow transition hover:-translate-y-0.5 hover:bg-terra-dark active:translate-y-0"
+          className="group flex items-center gap-1.5 rounded-full riso-btn bg-terra px-4 py-2 text-sm font-semibold text-ink  hover:bg-terra-dark active:translate-y-0"
         >
           <Plus size={16} className="transition group-hover:rotate-90" />
           <span className="hidden sm:inline">Log a Cup</span>

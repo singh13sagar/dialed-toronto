@@ -164,7 +164,7 @@ export function LogForm({
       <button
         type="submit"
         disabled={busy || !cafeId}
-        className="flex w-full items-center justify-center gap-2 rounded-full riso-btn bg-terra py-3.5 text-base font-semibold text-ink riso-shadow transition hover:bg-terra-dark disabled:opacity-60"
+        className="flex w-full items-center justify-center gap-2 rounded-full riso-btn bg-terra py-3.5 text-base font-semibold text-ink transition hover:bg-terra-dark disabled:opacity-60"
       >
         {busy ? <Loader2 size={18} className="animate-spin" /> : null}
         Post to the Index
