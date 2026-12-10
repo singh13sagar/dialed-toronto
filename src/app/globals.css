@@ -200,3 +200,40 @@ body::before {
 .riso-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--c-ink); }
 .shiny { background: linear-gradient(110deg, var(--c-terra) 35%, var(--c-matcha) 50%, var(--c-terra) 65%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; }
 .blob { opacity: 0.45; }
+
+/* ---------- drawer form controls (riso) ---------- */
+input[type="range"].dial {
+  height: 10px;
+  border: 2px solid var(--c-ink);
+  background: linear-gradient(to right, var(--c-terra) var(--fill, 50%), var(--c-paper) var(--fill, 50%));
+  touch-action: pan-y;
+  cursor: pointer;
+}
+input[type="range"].dial::-webkit-slider-thumb {
+  width: 28px; height: 28px;
+  background: var(--c-paper); border: 3px solid var(--c-ink);
+  box-shadow: 2px 2px 0 var(--c-ink);
+  transition: transform .12s ease;
+}
+input[type="range"].dial:active::-webkit-slider-thumb { transform: scale(1.12); cursor: grabbing; }
+input[type="range"].dial::-moz-range-thumb {
+  width: 24px; height: 24px;
+  background: var(--c-paper); border: 3px solid var(--c-ink);
+  box-shadow: 2px 2px 0 var(--c-ink);
+}
+input[type="range"].dial:focus-visible { outline: 3px solid var(--c-matcha); outline-offset: 4px; }
+
+/* sonner toasts */
+[data-sonner-toast][data-styled="true"] {
+  background: var(--c-paper) !important;
+  color: var(--c-ink) !important;
+  border: 2px solid var(--c-ink) !important;
+  border-radius: 14px !important;
+  box-shadow: 4px 4px 0 var(--c-ink) !important;
+  font-family: var(--font-jakarta), sans-serif !important;
+  font-weight: 600;
+}
+[data-sonner-toast] [data-description] { color: var(--c-muted) !important; font-weight: 500; }
+[data-sonner-toast][data-type="success"] [data-icon] { color: var(--c-matcha); }
+[data-sonner-toast][data-type="error"] { background: #FFE3F2 !important; }
+[data-sonner-toast][data-type="error"] [data-icon] { color: var(--c-terra-dark); }

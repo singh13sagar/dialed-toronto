@@ -46,7 +46,7 @@ export function MyList({ rows }: { rows: MyRow[] }) {
   if (!rows.length)
     return (
       <div className="py-12 text-center">
-        <Trophy className="mx-auto text-terra" />
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full border-2 border-ink bg-terra shadow-[3px_3px_0_var(--c-ink)]"><Trophy className="text-ink" /></span>
         <p className="mt-3 font-display text-xl italic text-ink">Your Toronto list starts with one tap.</p>
         <p className="mt-1 text-sm text-muted">Pick a winner in Quick Battle or log a cup — we&apos;ll rank your spots, Beli-style.</p>
       </div>
@@ -67,14 +67,14 @@ export function MyList({ rows }: { rows: MyRow[] }) {
     <div>
       <button
         onClick={copy}
-        className="mb-5 flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3 text-sm font-semibold text-cream transition hover:bg-ink/90"
+        className="riso-btn mb-5 flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3.5 text-sm font-bold text-paper"
       >
         <Copy size={15} /> Copy My Toronto Top 5
       </button>
       <ol className="space-y-2">
         {rows.map((r, i) => (
-          <li key={r.cafe.id} className="flex items-center gap-4 rounded-2xl border border-hair bg-cream/60 px-4 py-3">
-            <span className={`w-8 font-mono text-lg font-bold ${i < 3 ? "text-terra" : "text-muted"}`}>{String(i + 1).padStart(2, "0")}</span>
+          <li key={r.cafe.id} className={`flex items-center gap-4 rounded-2xl border-2 px-4 py-3 ${i === 0 ? "border-ink bg-terra/15 shadow-[3px_3px_0_var(--c-ink)]" : "border-ink/15 bg-paper"}`}>
+            <span className={`w-8 font-mono text-lg font-bold ${i < 3 ? "text-terra-dark" : "text-muted"}`}>{String(i + 1).padStart(2, "0")}</span>
             <div className="min-w-0 flex-1">
               <div className="truncate font-display text-lg font-semibold text-ink">{r.cafe.name}</div>
               <div className="text-xs text-muted">{r.cafe.neighborhood}</div>

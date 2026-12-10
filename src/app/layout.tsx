@@ -21,15 +21,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <div className="relative z-10">{children}</div>
         <Toaster
           position="bottom-center"
-          toastOptions={{
-            style: {
-              background: "#111111",
-              color: "#F7F4EC",
-              border: "none",
-              borderRadius: "999px",
-              fontFamily: "var(--font-jakarta)",
-            },
-          }}
+          offset={20}
+          mobileOffset={{ bottom: 16 }}
         />
       </body>
     </html>
