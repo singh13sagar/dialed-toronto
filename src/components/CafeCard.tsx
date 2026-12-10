@@ -22,7 +22,9 @@ export function CafeCard({
   onLog,
   onNotes,
   distanceKm,
+  highlight,
 }: {
+  highlight?: boolean;
   distanceKm?: number;
   cafe: Cafe;
   rank: number;
@@ -35,13 +37,14 @@ export function CafeCard({
   const tags = [...(cafe.vibe_tags ?? []).slice(0, 2), ...(cafe.food_tags ?? []).slice(0, 1)];
   return (
     <motion.article
+      id={`cafe-${cafe.id}`}
       layout
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97 }}
       transition={{ type: "spring", stiffness: 260, damping: 30 }}
       onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`); e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`); }}
-      className="spotlight group relative flex flex-col rounded-[28px] border border-hair/80 bg-paper p-5 riso-shadow transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:riso-shadow sm:p-6"
+      className={`spotlight group relative flex flex-col ${highlight ? "ring-4 ring-[var(--c-yellow)] ring-offset-2 ring-offset-[var(--c-cream)]" : ""} rounded-[28px] border border-hair/80 bg-paper p-5 riso-shadow transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:riso-shadow sm:p-6`}
       style={{ ["--spot" as string]: "rgba(255, 72, 176, 0.10)" }}
     >
       <div className="flex flex-wrap items-center gap-2">

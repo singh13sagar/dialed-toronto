@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Search, X, ArrowDownWideNarrow, List, Map as MapIcon, LocateFixed } from "lucide-react";
+import { Search, X, ArrowDownWideNarrow, Swords, PenLine, Compass, ArrowDown, List, Map as MapIcon, LocateFixed } from "lucide-react";
 import dynamic from "next/dynamic";
 import { toast } from "sonner";
 import confetti from "canvas-confetti";
@@ -93,6 +93,8 @@ export default function Dialed() {
   const userId = useRef<string | null>(null);
   const handle = useRef<string>("");
   const gridRef = useRef<HTMLDivElement>(null);
+  const [lastWin, setLastWin] = useState<string | null>(null);
+  const [highlight, setHighlight] = useState<string | null>(null);
   const liveRef = useRef<ReturnType<NonNullable<typeof supabase>["channel"]> | null>(null);
 
   // boot: anon auth + data + realtime
@@ -249,10 +251,22 @@ export default function Dialed() {
     toast(`+16 Elo · ${w.name}`, { description: `beat ${l.name} on ${dim}`, duration: 1800 });
     confetti({ particleCount: 40, spread: 55, startVelocity: 28, origin: { y: 0.45, x: 0.75 }, colors: ["#FF48B0", "#0078BF", "#FFE800", "#111111"], scalar: 0.8 });
     setTimeout(nextPair, 600);
+    setLastWin(w.id);
     liveRef.current?.send({ type: "broadcast", event: "battle", payload: { w: w.name, l: l.name, dim } });
     if (!supabase) return;
     const { error } = await supabase.rpc("record_battle", { p_winner_id: w.id, p_loser_id: l.id, p_dimension: dim });
     if (error) toast.error("Vote didn't land — try again");
+  };
+
+  const seeRank = () => {
+    if (!lastWin) return;
+    setQuery("");
+    setFilter("All");
+    setSort("elo");
+    setView("list");
+    setHighlight(lastWin);
+    setTimeout(() => document.getElementById(`cafe-${lastWin}`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+    setTimeout(() => setHighlight(null), 3200);
   };
 
   const openLog = (cafeId?: string) => {
@@ -393,14 +407,14 @@ export default function Dialed() {
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* HERO */}
-        <section className="relative isolate grid gap-8 py-10 lg:grid-cols-[1.25fr_1fr] lg:items-center lg:gap-12 lg:py-14">
+        <section className="relative isolate flex flex-col items-center py-10 text-center lg:py-14">
           <WarmAurora />
-          <div>
+          <div className="flex flex-col items-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-matcha/25 bg-paper/70 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-matcha backdrop-blur">
               <span className="live-dot h-1.5 w-1.5 rounded-full bg-matcha" />
               {online} tasting live · {totalCups} cups logged
             </div>
-            <h1 className="mt-4 riso-text font-display text-[40px] font-bold leading-[1.02] tracking-tight text-ink sm:text-6xl">
+            <h1 className="mt-4 max-w-4xl riso-text font-display text-[38px] font-bold leading-[1.02] tracking-tight text-ink sm:text-6xl">
               {HEADLINE.map((w, i) => (
                 <motion.span
                   key={i}
@@ -421,15 +435,53 @@ export default function Dialed() {
                 <Shiny>We don&apos;t.</Shiny>
               </motion.span>
             </h1>
-            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted sm:text-lg">
+            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted sm:text-lg">
               Toronto&apos;s best specialty coffee, ranked by the people who drink it, on Cup, Vibe and Food.
             </p>
+            <ol className="mt-6 grid w-full max-w-2xl grid-cols-3 gap-2 text-left sm:gap-3">
+              {[
+                { n: "01", icon: <Swords size={16} />, t: "Battle", d: "Pick the better café" },
+                { n: "02", icon: <PenLine size={16} />, t: "Log", d: "Rate your cup in 15s" },
+                { n: "03", icon: <Compass size={16} />, t: "Discover", d: "Find your next spot" },
+              ].map((st) => (
+                <li key={st.n} className="rounded-2xl border-2 border-ink bg-paper px-3 py-2.5">
+                  <div className="flex items-center gap-1.5 text-terra">
+                    {st.icon}
+                    <span className="font-mono text-[10px] font-bold text-ink">{st.n}</span>
+                  </div>
+                  <div className="mt-1 font-display text-base font-bold leading-tight text-ink sm:text-lg">{st.t}</div>
+                  <div className="text-[11px] leading-snug text-muted sm:text-xs">{st.d}</div>
+                </li>
+              ))}
+            </ol>
 
           </div>
 
-          <Battle pair={pair} onVote={vote} onShuffle={nextPair} />
+          <div className="mt-10 w-full max-w-xl text-left">
+            <Battle pair={pair} onVote={vote} onShuffle={nextPair} />
+            <AnimatePresence>
+              {lastWin && cafeMap.get(lastWin) && (
+                <motion.button
+                  key="nudge"
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  onClick={seeRank}
+                  className="mx-auto mt-5 flex items-center gap-2 rounded-full border-2 border-ink bg-[var(--c-yellow)] px-4 py-2 text-sm font-bold text-ink"
+                >
+                  See where {cafeMap.get(lastWin)?.name} ranks
+                  <span className="font-mono">#{eloRank.get(lastWin)}</span>
+                  <ArrowDown size={15} className="animate-bounce" />
+                </motion.button>
+              )}
+            </AnimatePresence>
+          </div>
         </section>
-        <section className="mx-auto max-w-3xl pb-8 lg:-mt-4">
+        <section className="mx-auto max-w-3xl pb-8 pt-6">
+          <div className="mb-4 text-center">
+            <div className="font-mono text-[11px] font-bold uppercase tracking-widest text-terra">03 · Discover</div>
+            <h2 className="mt-1 riso-text font-display text-3xl font-bold text-ink sm:text-4xl">Find your cup</h2>
+          </div>
           <div className="flex items-center gap-2 rounded-full border border-hair bg-paper/80 px-5 py-3.5 backdrop-blur riso-shadow focus-within:border-terra">
             <Search size={18} className="shrink-0 text-muted" />
             <input
@@ -573,6 +625,7 @@ export default function Dialed() {
                 distanceKm={sort === "near" ? dist?.get(c.id) : undefined}
                 onLog={() => openLog(c.id)}
                 onNotes={() => openNotes(c)}
+                highlight={highlight === c.id}
               />
             ))}
           </AnimatePresence>
